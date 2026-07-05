@@ -15,6 +15,7 @@ import json
 import sys
 from pathlib import Path
 
+from src.ingest.figure_extractor import extract_figures_from_pdf
 from src.ingest.layout_analyzer import classify_blocks, extract_titles
 from src.ingest.pdf_parser import parse_pdf
 from src.utils.file_utils import ensure_dir, save_json
@@ -26,8 +27,10 @@ def cmd_ingest(args: argparse.Namespace) -> int:
 
     输出：
       data/processed/<stem>/pages_meta.json — 每页的元信息
-      data/processed/<stem>/text_blocks.json — 所有 TextBlock
+      data/processed/<stem>/text_blocks.json — 所有 TextBlock（含版面分类）
       data/processed/<stem>/titles.json — 提取出的标题列表
+      data/processed/<stem>/figures/ — 每页 figure 裁剪 PNG（如果 PDF 包含图）
+      data/processed/<stem>/figures.json — figure 元信息（caption, page, bbox）
       data/processed/<stem>/images/ — 每页渲染 PNG（如果 --render-images）
     """
     pdf_path = Path(args.pdf).resolve()
@@ -77,7 +80,11 @@ def cmd_ingest(args: argparse.Namespace) -> int:
     titles = extract_titles(classified)
     save_json(titles, work_dir / "titles.json")
 
-    # 4. 控制台摘要
+    # 4. Figure 提取（Week 2 新增）
+    figures = extract_figures_from_pdf(pdf_path, work_dir, classified, dpi=args.dpi)
+    print(f"[ingest] 提取 figure: {len(figures)} 张")
+
+    # 5. 控制台摘要
     print(f"[ingest] 完成 {len(doc.pages)} 页")
     print(f"[ingest] 文本块总数: {len(all_blocks)}")
     print(f"[ingest] 标题数: {len(titles)}")
