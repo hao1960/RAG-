@@ -31,15 +31,32 @@
 
 ---
 
-## Week 2 — 向量化与索引构建（阶段 2）[下一阶段]
+## Week 2 — 向量化与索引构建（阶段 2）[当前阶段]
 
-- [ ] `src/ingest/chunker.py` 文本分块
-- [ ] `src/retrieval/text_retriever.py` BGE 文本嵌入 + FAISS
-- [ ] `src/retrieval/image_retriever.py` CLIP 图片嵌入 + FAISS
-- [ ] `src/retrieval/bm25_retriever.py` BM25 关键词索引
-- [ ] `src/retrieval/index_store.py` 索引持久化
+### 前置补充：阶段 1.2 Figure 提取（Week 2 前半段）
+
+Week 1 没做 figure 裁剪，CLIP 索引需要"按图搜"必须先把 figure 单独提出来。
+- [ ] `src/ingest/figure_extractor.py` — 用 PyMuPDF 提取 figure bbox + 裁剪图片
+- [ ] figure 元数据存为 `data/processed/<stem>/figures.json`
+
+### 阶段 2：向量化与索引
+
+- [ ] `src/ingest/chunker.py` — 固定长度分块（512 token + 128 重叠）
+- [ ] `src/retrieval/text_retriever.py` — BGE 文本嵌入 + FAISS
+- [ ] `src/retrieval/image_retriever.py` — CLIP 图片嵌入 + FAISS
+- [ ] `src/retrieval/bm25_retriever.py` — BM25 关键词索引
+- [ ] `src/retrieval/index_store.py` — 索引持久化（save/load）
 - [ ] `pipeline index` 子命令实现
-- [ ] quickstart 2：解析 + 索引一气呵成
+- [ ] `scripts/01_build_index.py` 端到端"解析+索引"
+- [ ] 关键算法测试 + 内存/磁盘占用报告
+
+### Week 2 决策（2026-07-05 对齐）
+- 分块：固定长度 512 token + 128 重叠
+- chunk 元数据：必带（doc_id/page/block_no/block_type）
+- 索引：三套独立（text FAISS + image FAISS + BM25）
+- 存储：FAISS 原生 + JSON metadata
+- 模型加载：本地优先 → Hub fallback
+- CLIP 图源：Figure 裁剪图（先把 figure 提取做了）
 
 ---
 
