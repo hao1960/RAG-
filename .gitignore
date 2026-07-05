@@ -1,0 +1,32 @@
+# 忽略整个 rebuttal/ 子项目（CVPR LaTeX 模板，本地保留）
+rebuttal/
+
+# 大型二进制交付物（本地保留，不上传）
+RAG问答系统_20260521_224426.pdf
+RAG问答系统_20260521_224426.pptx
+
+# 操作系统垃圾
+.DS_Store
+Thumbs.db
+
+# 通用临时/备份文件
+*.tmp
+*.swp
+*.bak
+*.swo
+*~
+
+# IDE 个人配置
+.vscode/
+.idea/
+*.iml
+
+# Python 缓存（后续加代码时备用）
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node 缓存（后续加代码时备用）
+node_modules/
+dist/
+build/
