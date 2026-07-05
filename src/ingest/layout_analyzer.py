@@ -89,7 +89,7 @@ def classify_block(
         return BlockType.CAPTION
 
     # 规则 2：小节标题
-    if median > 0 and block.font_size > median * 1.2 and text_len < 100:
+    if median > 0 and block.font_size >= median * 1.2 and text_len < 100:
         return BlockType.SECTION_HEADING
 
     # 兜底

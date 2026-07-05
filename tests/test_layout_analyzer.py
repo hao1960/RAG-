@@ -58,7 +58,7 @@ def test_classify_block_body_default():
 def test_extract_titles_includes_title_and_section_headings():
     blocks = [
         _make_block("Title of Paper", 24.0, page=1),
-        _make_block("Abstract", 12.0, page=1),
+        _make_block("Abstract", 16.0, page=1),
         _make_block("This is body text.", 10.0, page=1),
         _make_block("Figure 1: caption", 9.0, page=2),
     ]
