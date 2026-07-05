@@ -18,11 +18,26 @@
 
 ```
 .
-├── design.md       # 系统设计框架（架构 / 模块 / 实施路线）
-├── learning.md     # 零基础学习路线（8 周计划）
-├── README.md       # 本文件
-├── .gitignore      # 忽略 rebuttal/、PPT/PDF 等本地文件
-└── rebuttal/       # CVPR 官方 LaTeX rebuttal 模板（已忽略）
+├── design.md                  # 系统设计框架（架构 / 模块 / 实施路线）
+├── learning.md                # 零基础学习路线（8 周计划）
+├── plan.md                    # 项目执行计划（决策记录）
+├── PROGRESS.md                # 进度跟踪（按周更新）
+├── README.md                  # 本文件
+├── .gitignore                 # 忽略 rebuttal/、PPT/PDF、.venv 等本地文件
+├── .env.example               # DeepSeek API Key 占位
+├── requirements.txt           # 锁版本的依赖清单
+├── src/
+│   ├── pipeline.py            # CLI 入口（ingest/index/ask）
+│   ├── ingest/                # 阶段 1：PDF 解析、版面分析、公式识别
+│   ├── retrieval/             # 阶段 2-3：向量/BM25 检索
+│   ├── generation/            # 阶段 4：LLM 生成与置信度
+│   └── utils/                 # 配置、文件工具
+├── data/                      # 数据（gitignore）
+│   └── papers/sample.pdf      # 示例论文（Attention Is All You Need）
+├── notebooks/                 # Jupyter 实验
+├── tests/                     # 单元测试
+├── scripts/                   # 工具脚本（下载示例、quickstart）
+└── rebuttal/                  # CVPR 官方 LaTeX rebuttal 模板（已忽略）
 ```
 
 ## 文档导览
@@ -38,11 +53,35 @@
 ## 路线图
 
 - [x] 项目设计 + 学习路线
-- [ ] 阶段 0：环境搭建
-- [ ] 阶段 1：PDF 解析与版面分析
-- [ ] 阶段 2：向量化与索引构建
-- [ ] 阶段 3：混合检索与重排序
-- [ ] 阶段 4：多模态生成与端到端联调
+- [x] Week 1：环境搭建 + 文档预处理（PDF 解析、版面分析、单元测试）
+- [ ] Week 2：向量化与索引（文本/图片嵌入、FAISS、BM25）
+- [ ] Week 3：混合检索与重排序（RRF、BGE-Reranker）
+- [ ] Week 4：多模态生成 + 端到端联调（DeepSeek 接入、Prompt、置信度）
+
+## 快速开始
+
+```bash
+# 1. 创建虚拟环境（已存在 .venv/）
+python -m venv .venv  # Windows 跳过此步，仓库自带 .venv
+
+# 2. 激活 venv
+source .venv/Scripts/activate  # Git Bash; PowerShell 用 .venv\Scripts\Activate.ps1
+
+# 3. 安装依赖
+pip install -r requirements.txt
+
+# 4. 复制 .env.example 为 .env 并填入 DeepSeek API Key
+cp .env.example .env
+# 编辑 .env 填入 DEEPSEEK_API_KEY
+
+# 5. 下载示例论文（首次运行）
+python scripts/download_sample.py
+
+# 6. 跑通 PDF 解析
+python -m src.pipeline ingest data/papers/sample.pdf
+```
+
+详见 [`PROGRESS.md`](./PROGRESS.md) 和 [`plan.md`](./plan.md)。
 
 ## 技术栈预览
 
