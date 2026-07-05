@@ -51,3 +51,79 @@ class ParsedDocument:
     @property
     def total_pages(self) -> int:
         return len(self.pages)
+
+
+def open_pdf(pdf_path: Path) -> fitz.Document:
+    """
+    打开一个 PDF 文件并返回 fitz.Document 对象。
+
+    Args:
+        pdf_path: PDF 文件路径。
+
+    Returns:
+        fitz.Document: PyMuPDF 的文档对象。
+
+    Raises:
+        FileNotFoundError: 文件不存在时。
+    """
+    if not pdf_path.exists():
+        raise FileNotFoundError(f"PDF 文件不存在: {pdf_path}")
+    return fitz.open(pdf_path)
+
+
+def render_page_to_image(
+    page: fitz.Page,
+    output_path: Path,
+    *,
+    dpi: int = 200,
+) -> Path:
+    """
+    把单页 PDF 渲染为 PNG 图片。
+
+    Args:
+        page: fitz.Page 对象。
+        output_path: 输出 PNG 路径（包含文件名）。
+        dpi: 渲染分辨率，默认 200（DPI 越高越清晰，文件也越大）。
+
+    Returns:
+        实际写入的图片路径。
+    """
+    ensure_dir(output_path.parent)
+    # 1 英寸 = 72 PDF points；矩阵缩放 = dpi / 72
+    zoom = dpi / 72.0
+    matrix = fitz.Matrix(zoom, zoom)
+    pix = page.get_pixmap(matrix=matrix, alpha=False)
+    pix.save(str(output_path))
+    return output_path
+
+
+def pdf_to_images(
+    pdf_path: Path,
+    output_dir: Path,
+    *,
+    dpi: int = 200,
+    image_format: str = "png",
+) -> List[Path]:
+    """
+    把 PDF 每页渲染为图片，按页码顺序返回路径列表。
+
+    Args:
+        pdf_path: 输入 PDF 路径。
+        output_dir: 输出图片目录（自动创建）。
+        dpi: 渲染分辨率。
+        image_format: 图片后缀（png/jpg 等）。
+
+    Returns:
+        按页码顺序排列的图片路径列表（index 0 = 第 1 页）。
+    """
+    doc = open_pdf(pdf_path)
+    image_paths: List[Path] = []
+    try:
+        for page_idx in range(len(doc)):
+            page = doc[page_idx]
+            output_path = output_dir / f"page_{page_idx + 1:04d}.{image_format}"
+            render_page_to_image(page, output_path, dpi=dpi)
+            image_paths.append(output_path)
+    finally:
+        doc.close()
+    return image_paths
