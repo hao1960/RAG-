@@ -127,3 +127,64 @@ def pdf_to_images(
     finally:
         doc.close()
     return image_paths
+
+
+def extract_page_textblocks(page: fitz.Page, page_number: int) -> List[TextBlock]:
+    """
+    从单页提取所有文本块（含位置和字体信息）。
+
+    PyMuPDF 的 page.get_text("dict") 返回层级结构：
+    page → blocks → lines → spans
+    我们把每个 block 拍平为一个 TextBlock（text 字段是行拼接的结果）。
+
+    Args:
+        page: fitz.Page 对象。
+        page_number: 页码（1-indexed），便于在 TextBlock 中保留。
+
+    Returns:
+        TextBlock 列表，按 PDF 中出现的顺序。
+    """
+    raw = page.get_text("dict")
+    blocks: List[TextBlock] = []
+    for block_no, block in enumerate(raw.get("blocks", [])):
+        if block.get("type") != 0:  # 0 = text block, 1 = image block
+            continue
+        # 把一个 block 内所有 line 的 text 拼起来
+        lines = block.get("lines", [])
+        text_pieces: List[str] = []
+        first_span = None
+        for line in lines:
+            for span in line.get("spans", []):
+                if first_span is None:
+                    first_span = span
+                text_pieces.append(span.get("text", ""))
+        text = "".join(text_pieces).strip()
+        if not text:
+            continue
+        # 字体大小取第一个 span 的
+        font_size = first_span.get("size", 0.0) if first_span else 0.0
+        font_name = first_span.get("font", "") if first_span else ""
+        blocks.append(
+            TextBlock(
+                text=text,
+                page=page_number,
+                bbox=tuple(block.get("bbox", (0, 0, 0, 0))),
+                block_no=block_no,
+                font_size=font_size,
+                font_name=font_name,
+            )
+        )
+    return blocks
+
+
+def extract_page_raw_text(page: fitz.Page) -> str:
+    """
+    提取单页纯文本（按阅读顺序拼接的全文）。
+
+    Args:
+        page: fitz.Page 对象。
+
+    Returns:
+        单页完整文本字符串。
+    """
+    return page.get_text("text")
