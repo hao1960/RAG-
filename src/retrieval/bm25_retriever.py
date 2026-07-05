@@ -28,8 +28,9 @@ class BM25Hit:
     chunk: Optional[Chunk] = None
 
 
-# 极简中英文分词：英文按空格 + 标点；中文按单字
-_TOKEN_RE = re.compile(r"[\w]+|[\u4e00-\u9fff]")
+# 极简中英文分词：英文/数字按单词、中文按单字
+# 用 re.UNICODE 让 \w 也能匹配中文（实际上不行），更稳的做法是显式分两类
+_TOKEN_RE = re.compile(r"[A-Za-z0-9]+|[\u4e00-\u9fff]")
 
 
 def tokenize(text: str) -> List[str]:
@@ -79,13 +80,17 @@ class BM25Retriever:
         if self.bm25 is None or not self.chunks:
             return []
         query_tokens = tokenize(query)
+        if not query_tokens:
+            return []
         scores = self.bm25.get_scores(query_tokens)
-        # 取 top_k（按分数降序）
+        # 取 top_k（按分数降序），过滤掉 0 分（无意义命中）
+        # rank-bm25 在小 corpus 下可能算出负分（库自身的平滑策略），
+        # 所以这里按 score 降序排，过滤严格 == 0
         top_indices = sorted(range(len(scores)), key=lambda i: -scores[i])[:top_k]
         hits: List[BM25Hit] = []
         for idx in top_indices:
-            if scores[idx] <= 0:
-                continue  # 跳过无意义命中
+            if scores[idx] == 0:
+                continue
             chunk = self.chunks[idx]
             hits.append(BM25Hit(chunk_id=chunk.chunk_id, score=float(scores[idx]), chunk=chunk))
         return hits
