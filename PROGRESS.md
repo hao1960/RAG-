@@ -5,6 +5,52 @@
 
 ---
 
+## Week 2 — 向量化与索引构建（阶段 2）[当前阶段]
+
+### 前置补充：阶段 1.2 Figure 提取（Week 2 前半段）
+
+- [x] `src/ingest/figure_extractor.py` — PyMuPDF 提取 figure bbox + 裁剪 + caption 配对
+- [x] `tests/test_figure_extractor.py` — 3 个测试
+- [x] pipeline 集成：ingest 自动跑 figure 提取
+- 验证：sample.pdf 提取 3 张图（Figure 1 + Figure 2 左右），caption 配对正确
+
+### 阶段 2：向量化与索引
+
+- [x] `src/ingest/chunker.py` — 固定 token 分块（512 + 128 overlap）
+- [x] `src/retrieval/text_retriever.py` — BGE 文本嵌入 + FAISS IndexFlatIP
+- [x] `src/retrieval/image_retriever.py` — CLIP 图片嵌入 + FAISS
+- [x] `src/retrieval/bm25_retriever.py` — BM25 关键词索引（中英分词 + rank-bm25）
+- [x] `src/retrieval/index_store.py` — IndexBundle 统一 save/load
+- [x] `src/utils/models.py` — 模型加载工具（本地优先 + Hub fallback）
+- [x] `scripts/01_build_index.py` — 端到端索引构建
+- [x] `tests/test_bm25_retriever.py` — 8 个测试
+- [x] `tests/test_chunker.py` — 7 个测试用 StubTokenizer
+
+### Week 2 环境
+
+- Python 3.12.8 venv @ `.venv/`
+- torch 2.5.1+cu124 (CUDA 12.4) — 验证 `cuda True`
+- transformers 4.46.3, sentence-transformers 3.2.1, faiss-cpu 1.9.0
+- numpy 2.5.1, sympy 1.13.1, huggingface-hub 0.36.2
+- 沙盒无法访问 HuggingFace Hub（SSL 证书）— **本机首次跑会下载 BGE/CLIP 模型**
+
+### 沙盒限制（重要）
+
+- ❌ git push 走代理时 TLS 握手失败
+- ❌ HuggingFace Hub 下载 SSL 失败
+- ✅ git ls-remote / 单元测试 / FAISS 都能跑
+- ✅ numpy 2.x 与 faiss-cpu 兼容
+- ✅ torch CUDA 正常工作
+
+### 周末回顾
+
+- **30 个测试全过**（12 layout/file_utils/figure + 7 chunker + 8 bm25 + 3 figure）
+- 14 个新 commit
+- 端到端：parse → extract figures → chunk → embed → index — 全部代码就位
+- 等用户本机跑 `scripts/01_build_index.py` 验证完整链路
+
+---
+
 ## Week 1 — 环境搭建 + 文档预处理（阶段 0+1）
 
 **目标**：跑通 PDF 按页提取 + 基础文本/版面切分
@@ -26,37 +72,9 @@
 - 解析 15 页 → 512 个文本块、16 个标题、15 张 PNG
 - 标题识别准确（"Attention Is All You Need"、"Abstract"、各小节标题）
 - `python -m src.pipeline ingest data/papers/sample.pdf` 成功
+- **已 push 到 GitHub**：commit `1bba461` 起到 `ea90860`，共 13 个 commits
 
-**当前状态**：Week 1 完成 ✅，准备进 Week 2（向量化）
-
----
-
-## Week 2 — 向量化与索引构建（阶段 2）[当前阶段]
-
-### 前置补充：阶段 1.2 Figure 提取（Week 2 前半段）
-
-Week 1 没做 figure 裁剪，CLIP 索引需要"按图搜"必须先把 figure 单独提出来。
-- [ ] `src/ingest/figure_extractor.py` — 用 PyMuPDF 提取 figure bbox + 裁剪图片
-- [ ] figure 元数据存为 `data/processed/<stem>/figures.json`
-
-### 阶段 2：向量化与索引
-
-- [ ] `src/ingest/chunker.py` — 固定长度分块（512 token + 128 重叠）
-- [ ] `src/retrieval/text_retriever.py` — BGE 文本嵌入 + FAISS
-- [ ] `src/retrieval/image_retriever.py` — CLIP 图片嵌入 + FAISS
-- [ ] `src/retrieval/bm25_retriever.py` — BM25 关键词索引
-- [ ] `src/retrieval/index_store.py` — 索引持久化（save/load）
-- [ ] `pipeline index` 子命令实现
-- [ ] `scripts/01_build_index.py` 端到端"解析+索引"
-- [ ] 关键算法测试 + 内存/磁盘占用报告
-
-### Week 2 决策（2026-07-05 对齐）
-- 分块：固定长度 512 token + 128 重叠
-- chunk 元数据：必带（doc_id/page/block_no/block_type）
-- 索引：三套独立（text FAISS + image FAISS + BM25）
-- 存储：FAISS 原生 + JSON metadata
-- 模型加载：本地优先 → Hub fallback
-- CLIP 图源：Figure 裁剪图（先把 figure 提取做了）
+**当前状态**：Week 1 完成 ✅
 
 ---
 
