@@ -26,7 +26,30 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
-# Node 缓存（后续加代码时备用）
-node_modules/
-dist/
-build/
+# ===== Week 1 追加：项目数据/模型/虚拟环境 =====
+
+# 虚拟环境
+.venv/
+venv/
+
+# API Key 与本地配置
+.env
+.env.local
+
+# 数据：原始 PDF 论文（除了示例 sample.pdf）
+data/papers/*
+!data/papers/sample.pdf
+!data/papers/.gitkeep
+
+# 数据：解析中间产物（每篇 PDF 一份）
+data/processed/
+
+# 数据：FAISS / BM25 索引
+data/index/
+
+# 本地下载的 HuggingFace 模型
+models/
+
+# 嵌入模型临时缓存
+.cache/
+
