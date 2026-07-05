@@ -188,3 +188,43 @@ def extract_page_raw_text(page: fitz.Page) -> str:
         单页完整文本字符串。
     """
     return page.get_text("text")
+
+
+def parse_pdf(
+    pdf_path: Path,
+    output_image_dir: Optional[Path] = None,
+    *,
+    dpi: int = 200,
+    render_images: bool = True,
+) -> ParsedDocument:
+    """
+    一站式解析：把整本 PDF 拆成 ParsedDocument。
+
+    Args:
+        pdf_path: 输入 PDF 路径。
+        output_image_dir: 渲染图片的输出目录（None 时不渲染）。
+        dpi: 渲染分辨率。
+        render_images: 是否渲染每页为 PNG。版面分析不依赖图片时关掉可加速。
+
+    Returns:
+        ParsedDocument 对象，含每页的文本块和原文。
+    """
+    doc = open_pdf(pdf_path)
+    document = ParsedDocument(pdf_path=pdf_path)
+    try:
+        for page_idx in range(len(doc)):
+            page_number = page_idx + 1
+            page = doc[page_idx]
+            parsed_page = ParsedPage(
+                page_number=page_number,
+                text_blocks=extract_page_textblocks(page, page_number),
+                raw_text=extract_page_raw_text(page),
+            )
+            if render_images and output_image_dir is not None:
+                image_path = output_image_dir / f"page_{page_number:04d}.png"
+                render_page_to_image(page, image_path, dpi=dpi)
+                parsed_page.image_path = image_path
+            document.pages.append(parsed_page)
+    finally:
+        doc.close()
+    return document
