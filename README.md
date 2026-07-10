@@ -2,7 +2,7 @@
 
 > 一个能"看懂"学术论文（文字 / 图片 / 表格 / 公式）并回答自然语言问题的 RAG 系统。
 
-本仓库目前处于**早期设计阶段**，包含项目的设计框架与学习路线，代码尚未开始编写。
+本仓库目前已推进到 **Week 4 基础端到端阶段**：PDF 解析、figure 提取、表格/公式候选检测、文本/图片/BM25 索引、混合检索、Prompt 组装、本地抽取式回答和 DeepSeek 问答接口都已接入。实际 LLM 生成需要在 `.env` 中配置 `DEEPSEEK_API_KEY`。
 
 ## 项目目标
 
@@ -54,9 +54,9 @@
 
 - [x] 项目设计 + 学习路线
 - [x] Week 1：环境搭建 + 文档预处理（PDF 解析、版面分析、单元测试）
-- [ ] Week 2：向量化与索引（文本/图片嵌入、FAISS、BM25）
-- [ ] Week 3：混合检索与重排序（RRF、BGE-Reranker）
-- [ ] Week 4：多模态生成 + 端到端联调（DeepSeek 接入、Prompt、置信度）
+- [x] Week 2：向量化与索引（文本/图片嵌入、FAISS、BM25）
+- [x] Week 3：混合检索与重排序（RRF、BGE-Reranker 可选）
+- [x] Week 4：基础问答生成链路（DeepSeek 接入、Prompt、置信度；待用户配置 API Key 后实测生成）
 
 ## 快速开始
 
@@ -79,7 +79,30 @@ python scripts/download_sample.py
 
 # 6. 跑通 PDF 解析
 python -m src.pipeline ingest data/papers/sample.pdf
+
+# 7. 构建三路索引
+python -m src.pipeline index data/papers/sample.pdf
+
+# 8. 只看检索上下文（不调用 LLM）
+python -m src.pipeline ask "What is the Transformer architecture?" --index data/index/sample --dry-run
+
+# 9. 本地抽取式回答（不调用 LLM）
+python -m src.pipeline ask "What is the Transformer architecture?" --index data/index/sample --local
+
+# 10. 配置 .env 后调用 DeepSeek 生成答案
+python -m src.pipeline ask "What is the Transformer architecture?" --index data/index/sample
+
+# 11. 启动本地 Web 前端
+python -m src.web_app
 ```
+
+Web 前端默认地址：
+
+```text
+http://127.0.0.1:8000
+```
+
+页面支持上传 PDF、构建索引、选择已有索引文档，并使用 DeepSeek 或本地抽取模式进行问答。
 
 详见 [`PROGRESS.md`](./PROGRESS.md) 和 [`plan.md`](./plan.md)。
 

@@ -24,6 +24,16 @@ import torch
 from src.utils.config import PROJECT_ROOT
 
 MODELS_DIR = PROJECT_ROOT / "models"
+HF_CACHE_ROOT = PROJECT_ROOT / ".cache" / "huggingface"
+CACHE_DIR = HF_CACHE_ROOT / "transformers"
+
+# Transformers 会自动探测 TensorFlow/Keras。当前项目只用 PyTorch，
+# 禁用 TF 可以避开本机 Keras 3 与 transformers 4.46 的兼容问题。
+os.environ.setdefault("USE_TF", "0")
+os.environ.setdefault("TRANSFORMERS_NO_TF", "1")
+os.environ.setdefault("HF_HOME", str(HF_CACHE_ROOT))
+os.environ.setdefault("TRANSFORMERS_CACHE", str(CACHE_DIR))
+os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
 # 哪些模型走本地路径（用户在 models/ 目录放）
 LOCAL_MODEL_REGISTRY = {
@@ -77,17 +87,29 @@ def load_sentence_transformer(
 
     if device is None:
         device = get_device()
+    if cache_dir is None:
+        cache_dir = CACHE_DIR
 
     local_path = resolve_model_path(model_name)
     if local_path is not None:
         print(f"[model] 本地加载: {local_path}")
         model = SentenceTransformer(str(local_path), device=str(device))
     else:
+        try:
+            print(f"[model] 缓存加载: {model_name}")
+            return SentenceTransformer(
+                model_name,
+                device=str(device),
+                cache_folder=str(cache_dir),
+                local_files_only=True,
+            )
+        except Exception:
+            print(f"[model] 缓存未命中，Hub 加载: {model_name}（首次需下载）")
         print(f"[model] Hub 加载: {model_name}（首次需下载）")
         model = SentenceTransformer(
             model_name,
             device=str(device),
-            cache_folder=str(cache_dir) if cache_dir else None,
+            cache_folder=str(cache_dir),
         )
     return model
 
@@ -107,6 +129,8 @@ def load_clip(
 
     if device is None:
         device = get_device()
+    if cache_dir is None:
+        cache_dir = CACHE_DIR
 
     local_path = resolve_model_path(model_name)
     if local_path is not None:
@@ -114,14 +138,30 @@ def load_clip(
         processor = CLIPProcessor.from_pretrained(str(local_path))
         model = CLIPModel.from_pretrained(str(local_path)).to(device)
     else:
+        try:
+            print(f"[model] 缓存加载 CLIP: {model_name}")
+            processor = CLIPProcessor.from_pretrained(
+                model_name,
+                cache_dir=str(cache_dir),
+                local_files_only=True,
+            )
+            model = CLIPModel.from_pretrained(
+                model_name,
+                cache_dir=str(cache_dir),
+                local_files_only=True,
+            ).to(device)
+            model.eval()
+            return processor, model
+        except Exception:
+            print(f"[model] 缓存未命中，Hub 加载 CLIP: {model_name}（首次需下载）")
         print(f"[model] Hub 加载 CLIP: {model_name}（首次需下载）")
         processor = CLIPProcessor.from_pretrained(
             model_name,
-            cache_dir=str(cache_dir) if cache_dir else None,
+            cache_dir=str(cache_dir),
         )
         model = CLIPModel.from_pretrained(
             model_name,
-            cache_dir=str(cache_dir) if cache_dir else None,
+            cache_dir=str(cache_dir),
         ).to(device)
     model.eval()
     return processor, model
