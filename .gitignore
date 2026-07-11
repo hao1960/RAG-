@@ -44,6 +44,9 @@ data/papers/*
 !data/papers/sample.pdf
 !data/papers/.gitkeep
 
+# Web 前端上传的 PDF
+data/uploads/
+
 # 数据：解析中间产物（每篇 PDF 一份）
 data/processed/
 

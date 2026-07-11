@@ -5,7 +5,34 @@
 
 ---
 
-## Week 2 — 向量化与索引构建（阶段 2）[当前阶段]
+## Week 4 — 基础问答生成链路（阶段 3+4 补齐）
+
+- [x] `src/indexing.py` — 抽出可复用索引构建流程，`pipeline index` 正式接入
+- [x] `src/retrieval/fusion.py` — RRF 融合
+- [x] `src/retrieval/reranker.py` — BGE reranker 包装（CLI 用 `--reranker` 显式启用）
+- [x] `src/retrieval/hybrid_retriever.py` — 文本向量 + BM25 + 图片向量混合检索
+- [x] `src/generation/prompt_builder.py` — 问答上下文与 Prompt 组装
+- [x] `src/generation/llm_interface.py` — DeepSeek/OpenAI 兼容接口
+- [x] `src/generation/confidence.py` — high/medium/low 置信度解析与页码引用检查
+- [x] `src/generation/local_answer.py` — 本地抽取式回答，不依赖 DeepSeek API
+- [x] `src/ingest/table_detector.py` — 轻量表格候选检测
+- [x] `src/ingest/formula_recognizer.py` — 轻量公式候选检测
+- [x] `src/web_app.py` — 本地 Web 前端，支持上传 PDF、构建索引和问答
+- [x] `pipeline ask` — 加载索引、混合检索、dry-run、LLM 生成入口
+- [x] 新增 `tests/test_fusion.py`、`tests/test_confidence.py`、`tests/test_local_answer.py`、`tests/test_table_detector.py`、`tests/test_formula_recognizer.py`
+
+### 本轮验证（2026-07-06）
+
+- `python -m pytest -q --basetemp=.pytest_tmp2`：43 passed
+- `python -m src.pipeline index data\papers\sample.pdf`：成功
+  - 15 页，512 个文本块，3 张 figure，33 个 chunk
+  - 索引输出：`data/index/sample`
+- `python -m src.pipeline ask 'What is the Transformer architecture?' --index data\index\sample --dry-run`：成功
+- DeepSeek 生成已接入；无 API Key 时可用 `--local` 做离线抽取式回答
+
+---
+
+## Week 2 — 向量化与索引构建（阶段 2）
 
 ### 前置补充：阶段 1.2 Figure 提取（Week 2 前半段）
 
