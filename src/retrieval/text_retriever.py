@@ -133,7 +133,8 @@ class TextRetriever:
         ensure_dir(index_dir)
         # FAISS 索引
         if self.index is not None:
-            faiss.write_index(self.index, str(index_dir / "text.index"))
+            serialized = faiss.serialize_index(self.index)
+            (index_dir / "text.index").write_bytes(serialized.tobytes())
         # metadata: chunks + 配置
         meta = {
             "model_name": self.MODEL_NAME,
@@ -151,5 +152,11 @@ class TextRetriever:
         self.dim = meta["dim"]
         self.chunks = [Chunk(**c) for c in meta["chunks"]]
         self.chunk_id_to_idx = {c.chunk_id: i for i, c in enumerate(self.chunks)}
-        self.index = faiss.read_index(str(index_dir / "text.index"))
+        index_path = index_dir / "text.index"
+        serialized = np.frombuffer(index_path.read_bytes(), dtype="uint8")
+        self.index = faiss.deserialize_index(serialized)
+        if self.index.ntotal != len(self.chunks):
+            raise ValueError(
+                f"文本索引与元数据数量不一致: vectors={self.index.ntotal}, chunks={len(self.chunks)}"
+            )
         print(f"[text_retriever] 已加载 {self.index.ntotal} 个向量")

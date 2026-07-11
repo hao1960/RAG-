@@ -85,3 +85,13 @@ def test_chunk_blocks_handles_long_block():
     # 长 block 单独成 chunk
     assert len(chunks) == 1
     assert chunks[0].text == long_text.strip()
+
+
+def test_chunk_records_all_source_pages():
+    config = ChunkConfig(chunk_size=100, chunk_overlap=10, min_chunk_size=1)
+    blocks = [_make_cb("first page text", page=1), _make_cb("second page text", page=2)]
+
+    chunks = chunk_blocks(blocks, "doc", _StubTokenizer(), config=config)
+
+    assert chunks[0].page == 1
+    assert chunks[0].pages == [1, 2]

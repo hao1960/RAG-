@@ -76,6 +76,8 @@ def build_index_for_pdf(
         tokenizer=model.tokenizer,
         config=ChunkConfig(),
     )
+    if not chunks:
+        raise ValueError("PDF 未提取到足够文本，无法构建文本检索索引")
 
     text_retriever = TextRetriever()
     text_retriever.model = model

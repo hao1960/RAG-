@@ -38,6 +38,8 @@ class HybridRetriever:
         use_reranker: bool = True,
     ) -> HybridSearchResult:
         """执行混合检索。"""
+        if recall_k < 1 or final_k < 1 or image_k < 0:
+            raise ValueError("recall_k/final_k 必须为正数，image_k 不能为负数")
         text_hits = self.bundle.text.search(query, top_k=recall_k)
         bm25_hits = self.bundle.bm25.search(query, top_k=recall_k)
         image_hits = self.bundle.image.search_by_text(query, top_k=image_k)

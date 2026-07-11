@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import os
 from pathlib import Path
 from typing import List, Optional
 
@@ -62,7 +63,10 @@ class ImageRetriever:
         all_vecs: List[np.ndarray] = []
         for i in range(0, len(image_paths), batch_size):
             batch_paths = image_paths[i : i + batch_size]
-            images = [Image.open(p).convert("RGB") for p in batch_paths]
+            images = []
+            for path in batch_paths:
+                with Image.open(path) as source:
+                    images.append(source.convert("RGB"))
             inputs = self.processor(images=images, return_tensors="pt").to(self.device)
             feats = self.model.get_image_features(**inputs)
             feats = feats / feats.norm(dim=-1, keepdim=True)  # 归一化
@@ -90,7 +94,8 @@ class ImageRetriever:
         if self.figures:
             figures = self.figures + figures
 
-        image_paths = [f.image_path for f in figures if f.image_path is not None]
+        valid_figures = [f for f in figures if f.image_path is not None]
+        image_paths = [f.image_path for f in valid_figures]
         if not image_paths:
             print("[image_retriever] 没有可用的图片路径")
             return
@@ -98,7 +103,7 @@ class ImageRetriever:
         print(f"[image_retriever] 编码 {len(image_paths)} 张图")
         self.embeddings = self._encode_images(image_paths)
         self.dim = self.embeddings.shape[1]
-        self.figures = figures
+        self.figures = valid_figures
 
         import faiss
         self.index = faiss.IndexFlatIP(self.dim)
@@ -123,7 +128,8 @@ class ImageRetriever:
         import faiss
         ensure_dir(index_dir)
         if self.index is not None:
-            faiss.write_index(self.index, str(index_dir / "image.index"))
+            serialized = faiss.serialize_index(self.index)
+            (index_dir / "image.index").write_bytes(serialized.tobytes())
         meta = {
             "model_name": self.MODEL_NAME,
             "dim": self.dim,
@@ -132,7 +138,11 @@ class ImageRetriever:
                     "figure_id": f.figure_id,
                     "page": f.page,
                     "bbox": list(f.bbox),
-                    "image_path": str(f.image_path) if f.image_path else None,
+                    "image_path_relative_to_index": (
+                        os.path.relpath(Path(f.image_path).resolve(), start=index_dir.resolve())
+                        if f.image_path
+                        else None
+                    ),
                     "caption": f.caption,
                     "source_image_index": f.source_image_index,
                 }
@@ -152,11 +162,29 @@ class ImageRetriever:
                 figure_id=fd["figure_id"],
                 page=fd["page"],
                 bbox=tuple(fd["bbox"]),
-                image_path=Path(fd["image_path"]) if fd["image_path"] else None,
+                image_path=(
+                    (index_dir / fd["image_path_relative_to_index"]).resolve()
+                    if fd.get("image_path_relative_to_index")
+                    else Path(fd["image_path"])
+                    if fd.get("image_path")
+                    else None
+                ),
                 caption=fd["caption"],
                 source_image_index=fd["source_image_index"],
             )
             for fd in meta["figures"]
         ]
-        self.index = faiss.read_index(str(index_dir / "image.index"))
+        index_path = index_dir / "image.index"
+        if not self.figures:
+            self.index = None
+            print("[image_retriever] 图片索引为空，跳过加载")
+            return
+        if not index_path.exists():
+            raise FileNotFoundError(f"图片索引元数据非空，但索引文件不存在: {index_path}")
+        serialized = np.frombuffer(index_path.read_bytes(), dtype="uint8")
+        self.index = faiss.deserialize_index(serialized)
+        if self.index.ntotal != len(self.figures):
+            raise ValueError(
+                f"图片索引与元数据数量不一致: vectors={self.index.ntotal}, figures={len(self.figures)}"
+            )
         print(f"[image_retriever] 已加载 {self.index.ntotal} 个图片向量")

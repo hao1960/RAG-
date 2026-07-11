@@ -14,6 +14,9 @@ class ConfidenceDecision:
     reason: str
 
 
+REJECTION_MESSAGE = "无法基于当前检索证据可靠回答该问题。请尝试换一种问法，或确认论文中包含相关内容。"
+
+
 def extract_confidence(answer: str) -> str:
     """从 LLM 输出中提取 high/medium/low。"""
     match = re.search(r"confidence\s*[:：]\s*(high|medium|low|高|中|低)", answer, re.IGNORECASE)
@@ -41,3 +44,10 @@ def assess_answer(answer: str) -> ConfidenceDecision:
     if not has_source_reference(answer):
         return ConfidenceDecision(label=label, should_reject=True, reason="答案缺少页码或 figure 来源")
     return ConfidenceDecision(label=label, should_reject=False, reason="答案包含来源且置信度可接受")
+
+
+def enforce_rejection(answer: str, decision: ConfidenceDecision) -> str:
+    """把拒答决策落实到最终输出，避免继续展示不可信答案。"""
+    if decision.should_reject:
+        return REJECTION_MESSAGE
+    return answer

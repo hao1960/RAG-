@@ -25,8 +25,10 @@ def build_context(chunks: Sequence[Chunk], figures: Sequence[ExtractedFigure]) -
     """把检索结果转换成文本上下文。"""
     parts: list[str] = []
     for idx, chunk in enumerate(chunks, start=1):
+        pages = chunk.pages or [chunk.page]
+        page_label = ", ".join(str(page) for page in pages)
         parts.append(
-            f"【文本 {idx} | 第 {chunk.page} 页 | {chunk.chunk_id}】\n"
+            f"【文本 {idx} | 第 {page_label} 页 | {chunk.chunk_id}】\n"
             f"{chunk.text.strip()}"
         )
     for idx, fig in enumerate(figures, start=1):

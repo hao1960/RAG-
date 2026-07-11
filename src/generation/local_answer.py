@@ -72,7 +72,8 @@ def generate_local_answer(
     answer_parts: list[str] = []
 
     for idx, chunk in enumerate(selected_chunks, start=1):
-        sources.append(f"第 {chunk.page} 页，{chunk.chunk_id}")
+        page_label = ", ".join(str(page) for page in (chunk.pages or [chunk.page]))
+        sources.append(f"第 {page_label} 页，{chunk.chunk_id}")
         prefix = "主要证据" if idx == 1 else f"补充证据 {idx}"
         answer_parts.append(f"{prefix}：{_clean_text(chunk.text)}")
 

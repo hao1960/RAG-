@@ -11,9 +11,11 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import mimetypes
 import re
 import sys
+import threading
 import traceback
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -21,7 +23,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, unquote, urlparse
 
-from src.generation.confidence import assess_answer
+from src.generation.confidence import assess_answer, enforce_rejection
 from src.generation.llm_interface import DeepSeekLLM
 from src.generation.local_answer import format_local_answer, generate_local_answer
 from src.generation.prompt_builder import build_context, build_user_prompt
@@ -42,6 +44,10 @@ if hasattr(sys.stderr, "reconfigure"):
 UPLOAD_DIR = PROJECT_ROOT / "data" / "uploads"
 INDEX_DIR = PROJECT_ROOT / "data" / "index"
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
+MAX_UPLOAD_BYTES = 25 * 1024 * 1024
+MAX_QUESTION_CHARS = 4000
+INDEX_BUILD_LOCK = threading.Lock()
+INFERENCE_LOCK = threading.Lock()
 
 
 def _safe_filename(filename: str) -> str:
@@ -51,6 +57,50 @@ def _safe_filename(filename: str) -> str:
     if not name.lower().endswith(".pdf"):
         name += ".pdf"
     return name or "uploaded.pdf"
+
+
+def _validate_pdf_upload(data: bytes, *, max_bytes: int = MAX_UPLOAD_BYTES) -> None:
+    """在解析前拒绝空文件、超限文件和明显非 PDF 内容。"""
+    if not data:
+        raise ValueError("PDF 文件不能为空")
+    if len(data) > max_bytes:
+        raise ValueError(f"PDF 大小上限为 {max_bytes // (1024 * 1024)} MB")
+    if not data.lstrip().startswith(b"%PDF-"):
+        raise ValueError("上传内容不是有效的 PDF 格式")
+
+
+def _storage_filename(filename: str, data: bytes, *, include_images: bool = True) -> str:
+    """用安全文件名、内容摘要和索引模式生成稳定且抗冲突的文档 ID。"""
+    safe = _safe_filename(filename)
+    digest = hashlib.sha256(data).hexdigest()[:12]
+    mode = "multimodal" if include_images else "text-only"
+    return f"{Path(safe).stem}-{digest}-{mode}.pdf"
+
+
+def _is_within(path: Path, root: Path) -> bool:
+    """使用路径语义检查包含关系，避免字符串前缀绕过。"""
+    try:
+        path.resolve().relative_to(root.resolve())
+        return True
+    except ValueError:
+        return False
+
+
+def _validate_index_dir(path: Path | str, *, index_root: Path = INDEX_DIR) -> Path:
+    """只允许加载受管索引根目录下结构完整的索引。"""
+    candidate = Path(path).resolve()
+    root = index_root.resolve()
+    if candidate == root or not _is_within(candidate, root):
+        raise ValueError("索引目录必须位于受管索引根目录中")
+    required = (
+        candidate / "text" / "text.index",
+        candidate / "text" / "text_meta.json",
+        candidate / "image" / "image_meta.json",
+        candidate / "bm25" / "bm25_meta.json",
+    )
+    if not candidate.is_dir() or not all(item.is_file() for item in required):
+        raise ValueError("索引目录不存在或结构不完整")
+    return candidate
 
 
 def _json_default(value: Any) -> Any:
@@ -390,6 +440,15 @@ HTML_PAGE = r"""<!doctype html>
       el.textContent = text;
     }
 
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
     function metric(label, value) {
       return `<div class="metric"><span>${label}</span><strong>${value ?? '-'}</strong></div>`;
     }
@@ -474,8 +533,10 @@ HTML_PAGE = r"""<!doctype html>
         answerBox.textContent = data.answer;
         setStatus(askStatus, data.confidence ? `confidence: ${data.confidence}` : '完成', 'ok');
         sourcesBox.innerHTML = (data.figures || []).map((fig) => {
-          const img = fig.image_url ? `<img src="${fig.image_url}" alt="${fig.figure_id}">` : '';
-          return `<div class="source"><strong>${fig.figure_id}</strong><br>第 ${fig.page} 页<br>${fig.caption || ''}<br><code>${fig.image_path || ''}</code>${img}</div>`;
+          const figureId = escapeHtml(fig.figure_id);
+          const imageUrl = escapeHtml(fig.image_url);
+          const img = imageUrl ? `<img src="${imageUrl}" alt="${figureId}">` : '';
+          return `<div class="source"><strong>${figureId}</strong><br>第 ${escapeHtml(fig.page)} 页<br>${escapeHtml(fig.caption)}<br><code>${escapeHtml(fig.image_path)}</code>${img}</div>`;
         }).join('');
       } catch (err) {
         answerBox.textContent = '';
@@ -521,7 +582,12 @@ class RAGRequestHandler(BaseHTTPRequestHandler):
         self._send_bytes(body, status=status, content_type="application/json; charset=utf-8")
 
     def _read_body(self) -> bytes:
-        length = int(self.headers.get("Content-Length", "0"))
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError as exc:
+            raise ValueError("无效的 Content-Length") from exc
+        if length < 0 or length > MAX_UPLOAD_BYTES + 1024 * 1024:
+            raise ValueError("请求体超过允许大小")
         return self.rfile.read(length)
 
     def do_GET(self) -> None:
@@ -547,9 +613,11 @@ class RAGRequestHandler(BaseHTTPRequestHandler):
                 self._handle_ask()
                 return
             self._send_json({"error": "Not found"}, status=HTTPStatus.NOT_FOUND)
-        except Exception as exc:
+        except ValueError as exc:
+            self._send_json({"error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+        except Exception:
             traceback.print_exc()
-            self._send_json({"error": str(exc)}, status=HTTPStatus.INTERNAL_SERVER_ERROR)
+            self._send_json({"error": "服务器处理请求失败"}, status=HTTPStatus.INTERNAL_SERVER_ERROR)
 
     def _handle_upload(self) -> None:
         content_type = self.headers.get("Content-Type", "")
@@ -557,17 +625,24 @@ class RAGRequestHandler(BaseHTTPRequestHandler):
         file_part = parts.get("pdf")
         if not file_part or not file_part.get("data"):
             raise ValueError("没有收到 PDF 文件")
-        filename = _safe_filename(file_part.get("filename") or "uploaded.pdf")
-        pdf_path = ensure_dir(UPLOAD_DIR) / filename
-        pdf_path.write_bytes(file_part["data"])
         include_images = parts.get("include_images", {}).get("data", b"1").decode("utf-8", errors="ignore") != "0"
-
-        result = build_index_for_pdf(
-            pdf_path,
-            processed_root=PROCESSED_DIR,
-            index_root=INDEX_DIR,
+        pdf_data = file_part["data"]
+        _validate_pdf_upload(pdf_data)
+        filename = _storage_filename(
+            file_part.get("filename") or "uploaded.pdf",
+            pdf_data,
             include_images=include_images,
         )
+        pdf_path = ensure_dir(UPLOAD_DIR) / filename
+        pdf_path.write_bytes(pdf_data)
+
+        with INDEX_BUILD_LOCK:
+            result = build_index_for_pdf(
+                pdf_path,
+                processed_root=PROCESSED_DIR,
+                index_root=INDEX_DIR,
+                include_images=include_images,
+            )
         self._send_json(
             {
                 "doc_id": result.pdf_path.stem,
@@ -585,20 +660,25 @@ class RAGRequestHandler(BaseHTTPRequestHandler):
 
     def _handle_ask(self) -> None:
         data = json.loads(self._read_body().decode("utf-8"))
-        index_dir = Path(data.get("index_dir", "")).resolve()
+        index_dir = _validate_index_dir(data.get("index_dir", ""))
         question = str(data.get("question", "")).strip()
         mode = str(data.get("mode", "llm"))
         top_k = int(data.get("top_k", 5))
         use_reranker = bool(data.get("reranker", False))
         if not question:
             raise ValueError("问题不能为空")
-        if not index_dir.exists():
-            raise ValueError(f"索引目录不存在: {index_dir}")
+        if len(question) > MAX_QUESTION_CHARS:
+            raise ValueError(f"问题长度不能超过 {MAX_QUESTION_CHARS} 个字符")
+        if mode not in {"llm", "local", "dry_run"}:
+            raise ValueError("不支持的回答模式")
+        if not 1 <= top_k <= 12:
+            raise ValueError("top_k 必须在 1 到 12 之间")
 
-        bundle = IndexBundle.load(index_dir)
-        reranker = BGEReranker() if use_reranker else None
-        retriever = HybridRetriever(bundle, reranker=reranker)
-        result = retriever.search(question, final_k=top_k, use_reranker=use_reranker)
+        with INFERENCE_LOCK:
+            bundle = IndexBundle.load(index_dir)
+            reranker = BGEReranker() if use_reranker else None
+            retriever = HybridRetriever(bundle, reranker=reranker)
+            result = retriever.search(question, final_k=top_k, use_reranker=use_reranker)
         figures = [hit.payload for hit in result.image_hits if hit.payload is not None]
 
         if mode == "dry_run":
@@ -610,12 +690,18 @@ class RAGRequestHandler(BaseHTTPRequestHandler):
             answer = format_local_answer(local_answer)
             confidence = local_answer.confidence
             reject = confidence == "low"
+            if reject:
+                answer = enforce_rejection(
+                    answer,
+                    assess_answer("confidence: low"),
+                )
         else:
             prompt = build_user_prompt(question, result.reranked_chunks, figures)
             answer = DeepSeekLLM().generate(prompt)
             decision = assess_answer(answer)
             confidence = decision.label
             reject = decision.should_reject
+            answer = enforce_rejection(answer, decision)
 
         figure_payload = []
         for fig in figures:
@@ -652,7 +738,7 @@ class RAGRequestHandler(BaseHTTPRequestHandler):
             (PROJECT_ROOT / "data" / "processed").resolve(),
             (PROJECT_ROOT / "data" / "uploads").resolve(),
         ]
-        if not any(str(target).startswith(str(root)) for root in allowed_roots):
+        if not any(_is_within(target, root) for root in allowed_roots):
             self._send_json({"error": "Forbidden"}, status=HTTPStatus.FORBIDDEN)
             return
         if not target.exists() or not target.is_file():

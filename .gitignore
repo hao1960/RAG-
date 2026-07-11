@@ -21,6 +21,9 @@ Thumbs.db
 .idea/
 *.iml
 
+# 本地 AI 协作工具的会话与记忆文件
+.workbuddy/
+
 # Python 缓存（后续加代码时备用）
 __pycache__/
 *.pyc

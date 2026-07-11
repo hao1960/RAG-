@@ -18,7 +18,7 @@ if hasattr(sys.stdout, "reconfigure"):
 if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
-from src.generation.confidence import assess_answer
+from src.generation.confidence import assess_answer, enforce_rejection
 from src.generation.llm_interface import DeepSeekLLM
 from src.generation.local_answer import format_local_answer, generate_local_answer
 from src.generation.prompt_builder import build_context, build_user_prompt
@@ -198,11 +198,12 @@ def cmd_ask(args: argparse.Namespace) -> int:
         return 1
 
     decision = assess_answer(answer)
-    print(answer)
+    final_answer = enforce_rejection(answer, decision)
+    print(final_answer)
     print()
     confidence_line = f"[confidence] {decision.label} | reject={decision.should_reject} | {decision.reason}"
     print(confidence_line)
-    _write_output_if_requested(f"{answer}\n\n{confidence_line}\n", args.output)
+    _write_output_if_requested(f"{final_answer}\n\n{confidence_line}\n", args.output)
     return 0
 
 

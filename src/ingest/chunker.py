@@ -30,6 +30,7 @@ class Chunk:
     doc_id: str   # PDF 文件名（不含扩展名）
     text: str     # 实际可被 embedding 的文本
     page: int
+    pages: List[int] = field(default_factory=list)  # chunk 跨页时保留全部来源页
     block_no_range: tuple = field(default_factory=tuple)  # 包含的 block 编号范围
     block_types: List[str] = field(default_factory=list)  # 包含的 block 类型列表
     token_count: int = 0
@@ -110,6 +111,7 @@ def chunk_blocks(
             doc_id=doc_id,
             text=text,
             page=blocks[0].block.page,
+            pages=sorted({cb.block.page for cb in blocks}),
             block_no_range=(blocks[0].block.block_no, blocks[-1].block.block_no),
             block_types=list({cb.block_type.value for cb in blocks}),
             token_count=tok_count,
