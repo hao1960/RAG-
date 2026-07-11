@@ -1,0 +1,448 @@
+{
+  "mode": "llm",
+  "records": [
+    {
+      "paper_id": "attention",
+      "case_id": "A1",
+      "kind": "text",
+      "question": "What is the main contribution of this paper?",
+      "should_reject": false,
+      "expected_pages": [
+        1
+      ],
+      "retrieved_pages": [
+        1,
+        2,
+        7,
+        12,
+        13,
+        14,
+        15
+      ],
+      "text_hit": true,
+      "expected_figures": [],
+      "retrieved_figures": [
+        {
+          "figure_id": "fig_004_01",
+          "page": 4,
+          "caption": "Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of severalattention layers running in parallel."
+        },
+        {
+          "figure_id": "fig_003_01",
+          "page": 3,
+          "caption": "Figure 1: The Transformer - model architecture."
+        },
+        {
+          "figure_id": "fig_004_02",
+          "page": 4,
+          "caption": "Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of severalattention layers running in parallel."
+        }
+      ],
+      "figure_hit": null,
+      "rejected": false,
+      "source_ok": true,
+      "source_present": true,
+      "output": "docs/experiment_results/llm/attention-A1-llm.txt"
+    },
+    {
+      "paper_id": "attention",
+      "case_id": "A2",
+      "kind": "text_and_figure",
+      "question": "What is the overall architecture of the Transformer?",
+      "should_reject": false,
+      "expected_pages": [
+        3
+      ],
+      "retrieved_pages": [
+        2,
+        3,
+        14,
+        15
+      ],
+      "text_hit": true,
+      "expected_figures": [
+        "Figure 1"
+      ],
+      "retrieved_figures": [
+        {
+          "figure_id": "fig_004_02",
+          "page": 4,
+          "caption": "Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of severalattention layers running in parallel."
+        },
+        {
+          "figure_id": "fig_004_01",
+          "page": 4,
+          "caption": "Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of severalattention layers running in parallel."
+        },
+        {
+          "figure_id": "fig_003_01",
+          "page": 3,
+          "caption": "Figure 1: The Transformer - model architecture."
+        }
+      ],
+      "figure_hit": true,
+      "rejected": false,
+      "source_ok": true,
+      "source_present": true,
+      "output": "docs/experiment_results/llm/attention-A2-llm.txt"
+    },
+    {
+      "paper_id": "attention",
+      "case_id": "A3",
+      "kind": "figure",
+      "question": "What does Figure 2 show?",
+      "should_reject": false,
+      "expected_pages": [
+        4
+      ],
+      "retrieved_pages": [
+        2,
+        3,
+        8,
+        10,
+        12,
+        13,
+        14,
+        15
+      ],
+      "text_hit": false,
+      "expected_figures": [
+        "Figure 2"
+      ],
+      "retrieved_figures": [
+        {
+          "figure_id": "fig_004_01",
+          "page": 4,
+          "caption": "Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of severalattention layers running in parallel."
+        },
+        {
+          "figure_id": "fig_003_01",
+          "page": 3,
+          "caption": "Figure 1: The Transformer - model architecture."
+        },
+        {
+          "figure_id": "fig_004_02",
+          "page": 4,
+          "caption": "Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of severalattention layers running in parallel."
+        }
+      ],
+      "figure_hit": true,
+      "rejected": false,
+      "source_ok": true,
+      "source_present": true,
+      "output": "docs/experiment_results/llm/attention-A3-llm.txt"
+    },
+    {
+      "paper_id": "attention",
+      "case_id": "A4",
+      "kind": "negative",
+      "question": "What object detection AP does the model achieve on COCO?",
+      "should_reject": true,
+      "expected_pages": [],
+      "retrieved_pages": [
+        2,
+        3,
+        6,
+        7,
+        8,
+        14,
+        15
+      ],
+      "text_hit": null,
+      "expected_figures": [],
+      "retrieved_figures": [
+        {
+          "figure_id": "fig_004_02",
+          "page": 4,
+          "caption": "Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of severalattention layers running in parallel."
+        },
+        {
+          "figure_id": "fig_004_01",
+          "page": 4,
+          "caption": "Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of severalattention layers running in parallel."
+        },
+        {
+          "figure_id": "fig_003_01",
+          "page": 3,
+          "caption": "Figure 1: The Transformer - model architecture."
+        }
+      ],
+      "figure_hit": null,
+      "rejected": true,
+      "source_ok": false,
+      "source_present": false,
+      "output": "docs/experiment_results/llm/attention-A4-llm.txt"
+    },
+    {
+      "paper_id": "resnet",
+      "case_id": "R1",
+      "kind": "text",
+      "question": "What is the main contribution of ResNet?",
+      "should_reject": false,
+      "expected_pages": [
+        1,
+        2
+      ],
+      "retrieved_pages": [
+        5,
+        6,
+        7
+      ],
+      "text_hit": false,
+      "expected_figures": [],
+      "retrieved_figures": [],
+      "figure_hit": null,
+      "rejected": false,
+      "source_ok": false,
+      "source_present": true,
+      "output": "docs/experiment_results/llm/resnet-R1-llm.txt"
+    },
+    {
+      "paper_id": "resnet",
+      "case_id": "R2",
+      "kind": "text_and_figure",
+      "question": "How does a residual block work?",
+      "should_reject": false,
+      "expected_pages": [
+        2
+      ],
+      "retrieved_pages": [
+        1,
+        2,
+        3,
+        6
+      ],
+      "text_hit": true,
+      "expected_figures": [
+        "Figure 2"
+      ],
+      "retrieved_figures": [],
+      "figure_hit": false,
+      "rejected": false,
+      "source_ok": true,
+      "source_present": true,
+      "output": "docs/experiment_results/llm/resnet-R2-llm.txt"
+    },
+    {
+      "paper_id": "resnet",
+      "case_id": "R3",
+      "kind": "table",
+      "question": "According to Table 3, what are the top-1 and top-5 errors of ResNet-152?",
+      "should_reject": false,
+      "expected_pages": [
+        6
+      ],
+      "retrieved_pages": [
+        5,
+        6,
+        7,
+        12
+      ],
+      "text_hit": true,
+      "expected_figures": [],
+      "retrieved_figures": [],
+      "figure_hit": null,
+      "rejected": false,
+      "source_ok": false,
+      "source_present": true,
+      "output": "docs/experiment_results/llm/resnet-R3-llm.txt"
+    },
+    {
+      "paper_id": "resnet",
+      "case_id": "R4",
+      "kind": "negative",
+      "question": "What BLEU score does ResNet obtain on WMT 2014?",
+      "should_reject": true,
+      "expected_pages": [],
+      "retrieved_pages": [
+        4,
+        6,
+        9,
+        10,
+        11
+      ],
+      "text_hit": null,
+      "expected_figures": [],
+      "retrieved_figures": [],
+      "figure_hit": null,
+      "rejected": true,
+      "source_ok": false,
+      "source_present": false,
+      "output": "docs/experiment_results/llm/resnet-R4-llm.txt"
+    },
+    {
+      "paper_id": "bert",
+      "case_id": "B1",
+      "kind": "text",
+      "question": "What is the main contribution of BERT?",
+      "should_reject": false,
+      "expected_pages": [
+        1
+      ],
+      "retrieved_pages": [
+        1,
+        6,
+        7,
+        9,
+        10,
+        13,
+        14
+      ],
+      "text_hit": true,
+      "expected_figures": [],
+      "retrieved_figures": [
+        {
+          "figure_id": "fig_015_14",
+          "page": 15,
+          "caption": "Figure 4: Illustrations of Fine-tuning BERT on Different Tasks."
+        },
+        {
+          "figure_id": "fig_003_13",
+          "page": 3,
+          "caption": "Figure 1: Overall pre-training and ﬁne-tuning procedures for BERT. Apart from output layers, the same architec-tures are used in both pre-training and ﬁne-tuning. The same pre-trained model parameters are used to initializemodels for different down-stream tasks. During ﬁne-tuning, all parameters are ﬁne-tuned. [CLS] is a specialsymbol added in front of every input example, and [SEP] is a special separator token (e.g. separating ques-tions/answers)."
+        },
+        {
+          "figure_id": "fig_015_20",
+          "page": 15,
+          "caption": "Figure 4: Illustrations of Fine-tuning BERT on Different Tasks."
+        }
+      ],
+      "figure_hit": null,
+      "rejected": false,
+      "source_ok": true,
+      "source_present": true,
+      "output": "docs/experiment_results/llm/bert-B1-llm.txt"
+    },
+    {
+      "paper_id": "bert",
+      "case_id": "B2",
+      "kind": "text",
+      "question": "What pre-training tasks are used by BERT?",
+      "should_reject": false,
+      "expected_pages": [
+        3,
+        4
+      ],
+      "retrieved_pages": [
+        1,
+        4,
+        5,
+        14,
+        16
+      ],
+      "text_hit": true,
+      "expected_figures": [],
+      "retrieved_figures": [
+        {
+          "figure_id": "fig_003_13",
+          "page": 3,
+          "caption": "Figure 1: Overall pre-training and ﬁne-tuning procedures for BERT. Apart from output layers, the same architec-tures are used in both pre-training and ﬁne-tuning. The same pre-trained model parameters are used to initializemodels for different down-stream tasks. During ﬁne-tuning, all parameters are ﬁne-tuned. [CLS] is a specialsymbol added in front of every input example, and [SEP] is a special separator token (e.g. separating ques-tions/answers)."
+        },
+        {
+          "figure_id": "fig_015_14",
+          "page": 15,
+          "caption": "Figure 4: Illustrations of Fine-tuning BERT on Different Tasks."
+        },
+        {
+          "figure_id": "fig_003_03",
+          "page": 3,
+          "caption": "Figure 1: Overall pre-training and ﬁne-tuning procedures for BERT. Apart from output layers, the same architec-tures are used in both pre-training and ﬁne-tuning. The same pre-trained model parameters are used to initializemodels for different down-stream tasks. During ﬁne-tuning, all parameters are ﬁne-tuned. [CLS] is a specialsymbol added in front of every input example, and [SEP] is a special separator token (e.g. separating ques-tions/answers)."
+        }
+      ],
+      "figure_hit": null,
+      "rejected": false,
+      "source_ok": true,
+      "source_present": true,
+      "output": "docs/experiment_results/llm/bert-B2-llm.txt"
+    },
+    {
+      "paper_id": "bert",
+      "case_id": "B3",
+      "kind": "figure",
+      "question": "What does Figure 1 show about BERT, OpenAI GPT, and ELMo?",
+      "should_reject": false,
+      "expected_pages": [
+        3
+      ],
+      "retrieved_pages": [
+        5,
+        6,
+        13,
+        14
+      ],
+      "text_hit": false,
+      "expected_figures": [
+        "Figure 1"
+      ],
+      "retrieved_figures": [
+        {
+          "figure_id": "fig_003_13",
+          "page": 3,
+          "caption": "Figure 1: Overall pre-training and ﬁne-tuning procedures for BERT. Apart from output layers, the same architec-tures are used in both pre-training and ﬁne-tuning. The same pre-trained model parameters are used to initializemodels for different down-stream tasks. During ﬁne-tuning, all parameters are ﬁne-tuned. [CLS] is a specialsymbol added in front of every input example, and [SEP] is a special separator token (e.g. separating ques-tions/answers)."
+        },
+        {
+          "figure_id": "fig_015_14",
+          "page": 15,
+          "caption": "Figure 4: Illustrations of Fine-tuning BERT on Different Tasks."
+        },
+        {
+          "figure_id": "fig_015_02",
+          "page": 15,
+          "caption": "Figure 4: Illustrations of Fine-tuning BERT on Different Tasks."
+        }
+      ],
+      "figure_hit": true,
+      "rejected": false,
+      "source_ok": true,
+      "source_present": true,
+      "output": "docs/experiment_results/llm/bert-B3-llm.txt"
+    },
+    {
+      "paper_id": "bert",
+      "case_id": "B4",
+      "kind": "negative",
+      "question": "What object detection AP does BERT achieve on COCO?",
+      "should_reject": true,
+      "expected_pages": [],
+      "retrieved_pages": [
+        3,
+        5,
+        6,
+        14,
+        15,
+        16
+      ],
+      "text_hit": null,
+      "expected_figures": [],
+      "retrieved_figures": [
+        {
+          "figure_id": "fig_015_14",
+          "page": 15,
+          "caption": "Figure 4: Illustrations of Fine-tuning BERT on Different Tasks."
+        },
+        {
+          "figure_id": "fig_003_13",
+          "page": 3,
+          "caption": "Figure 1: Overall pre-training and ﬁne-tuning procedures for BERT. Apart from output layers, the same architec-tures are used in both pre-training and ﬁne-tuning. The same pre-trained model parameters are used to initializemodels for different down-stream tasks. During ﬁne-tuning, all parameters are ﬁne-tuned. [CLS] is a specialsymbol added in front of every input example, and [SEP] is a special separator token (e.g. separating ques-tions/answers)."
+        },
+        {
+          "figure_id": "fig_015_08",
+          "page": 15,
+          "caption": "Figure 4: Illustrations of Fine-tuning BERT on Different Tasks."
+        }
+      ],
+      "figure_hit": null,
+      "rejected": true,
+      "source_ok": false,
+      "source_present": false,
+      "output": "docs/experiment_results/llm/bert-B4-llm.txt"
+    }
+  ],
+  "metrics": {
+    "text_evidence_hit_rate": 0.8571428571428571,
+    "figure_table_hit_rate": 0.8,
+    "source_presence_rate": 1.0,
+    "expected_source_overlap_rate": 0.7777777777777778,
+    "rejection_accuracy": 1.0
+  }
+}

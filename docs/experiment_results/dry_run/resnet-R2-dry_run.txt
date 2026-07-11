@@ -1,0 +1,50 @@
+【文本 1 | 第 2, 3 页 | deep-residual-learning_p2_c0010】
+2
+way networks have not demonstrated accuracy gains withextremely increased depth (e.g., over 100 layers).
+3. Deep Residual Learning
+3.1. Residual Learning
+3.2. Identity Mapping by Shortcuts
+We adopt residual learning to every few stacked layers.A building block is shown in Fig. 2. Formally, in this paperwe consider a building block deﬁned as:
+y = F(x, {Wi}) + x.(1)
+Here x and y are the input and output vectors of the lay-ers considered.The function F(x, {Wi}) represents theresidual mapping to be learned. For the example in Fig. 2that has two layers, F = W2σ(W1x) in which σ denotes
+2This hypothesis, however, is still an open question. See [28].
+
+【文本 2 | 第 2 页 | deep-residual-learning_p2_c0007】
+2. Related Work
+Residual Representations. In image recognition, VLAD[18] is a representation that encodes by the residual vectorswith respect to a dictionary, and Fisher Vector [30] can beformulated as a probabilistic version [18] of VLAD. Bothof them are powerful shallow representations for image re-trieval and classiﬁcation [4, 48]. For vector quantization,encoding residual vectors [17] is shown to be more effec-tive than encoding original vectors.In low-level vision and computer graphics, for solv-ing Partial Differential Equations (PDEs), the widely usedMultigrid method [3] reformulates the system as subprob-lems at multiple scales, where each subproblem is respon-sible for the residual solution between a coarser and a ﬁnerscale. An alternative to Multigrid is hierarchical basis pre-conditioning [45, 46], which relies on variables that repre-sent residual vectors between two scales. It has been shown[3, 45, 46] that these solvers converge much faster than stan-dard solvers that are unaware of the residual nature of thesolutions. These methods suggest that a good reformulationor preconditioning can simplify the optimization.
+
+【文本 3 | 第 6 页 | deep-residual-learning_p6_c0025】
+Identity vs. Projection Shortcuts. We have shown that
+3x3, 64
+1x1, 64
+relu
+1x1, 256
+relu
+relu
+3x3, 64
+3x3, 64
+relu
+relu
+64-d256-d
+Figure 5. A deeper residual function F for ImageNet. Left: abuilding block (on 56×56 feature maps) as in Fig. 3 for ResNet-34. Right: a “bottleneck” building block for ResNet-50/101/152.
+parameter-free, identity shortcuts help with training. Nextwe investigate projection shortcuts (Eqn.(2)). In Table 3 wecompare three options: (A) zero-padding shortcuts are usedfor increasing dimensions, and all shortcuts are parameter-free (the same as Table 2 and Fig. 4 right); (B) projec-tion shortcuts are used for increasing dimensions, and othershortcuts are identity; and (C) all shortcuts are projections.Table 3 shows that all three options are considerably bet-ter than the plain counterpart. B is slightly better than A. Weargue that this is because the zero-padded dimensions in Aindeed have no residual learning. C is marginally better thanB, and we attribute this to the extra parameters introducedby many (thirteen) projection shortcuts. But the small dif-ferences among A/B/C indicate that projection shortcuts arenot essential for addressing the degradation problem. So wedo not use option C in the rest of this paper, to reduce mem-ory/time complexity and model sizes. Identity shortcuts areparticularly important for not increasing the complexity ofthe bottleneck architectures that are introduced below.
+
+【文本 4 | 第 6 页 | deep-residual-learning_p6_c0026】
+Deeper Bottleneck Architectures. Next we describe ourdeeper nets for ImageNet. Because of concerns on the train-ing time that we can afford, we modify the building blockas a bottleneck design4. For each residual function F, weuse a stack of 3 layers instead of 2 (Fig. 5). The three layersare 1×1, 3×3, and 1×1 convolutions, where the 1×1 layersare responsible for reducing and then increasing (restoring)dimensions, leaving the 3×3 layer a bottleneck with smallerinput/output dimensions. Fig. 5 shows an example, whereboth designs have similar time complexity.The parameter-free identity shortcuts are particularly im-portant for the bottleneck architectures. If the identity short-cut in Fig. 5 (right) is replaced with projection, one canshow that the time complexity and model size are doubled,as the shortcut is connected to the two high-dimensionalends. So identity shortcuts lead to more efﬁcient modelsfor the bottleneck designs.50-layer ResNet: We replace each 2-layer block in the
+4Deeper non-bottleneck ResNets (e.g., Fig. 5 left) also gain accuracyfrom increased depth (as shown on CIFAR-10), but are not as economicalas the bottleneck ResNets. So the usage of bottleneck designs is mainly dueto practical considerations. We further note that the degradation problemof plain nets is also witnessed for the bottleneck designs.
+6
+
+【文本 5 | 第 1, 2 页 | deep-residual-learning_p1_c0006】
+Figure 1. Training error (left) and test error (right) on CIFAR-10with 20-layer and 56-layer “plain” networks. The deeper networkhas higher training error, and thus test error. Similar phenomenaon ImageNet is presented in Fig. 4.
+1
+arXiv:1512.03385v1  [cs.CV]  10 Dec 2015
+identity
+weight layer
+weight layer
+relu
+reluF(x)+x
+x
+F(x)x
+Figure 2. Residual learning: a building block.
+ImageNet test set, and won the 1st place in the ILSVRC2015 classiﬁcation competition. The extremely deep rep-resentations also have excellent generalization performanceon other recognition tasks, and lead us to further win the1st places on: ImageNet detection, ImageNet localization,COCO detection, and COCO segmentation in ILSVRC &COCO 2015 competitions. This strong evidence shows thatthe residual learning principle is generic, and we expect thatit is applicable in other vision and non-vision problems.
+2. Related Work

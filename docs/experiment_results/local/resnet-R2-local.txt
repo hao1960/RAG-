@@ -1,0 +1,17 @@
+问题：How does a residual block work?
+
+本地抽取式回答：
+主要证据：Figure 1. Training error (left) and test error (right) on CIFAR-10with 20-layer and 56-layer “plain” networks. The deeper networkhas higher training error, and thus test error. Similar phenomenaon ImageNet is presented in Fig. 4. 1 arXiv:1512.03385v1 [cs.CV] 10 Dec 2015 identity weight layer weight layer relu reluF(x)+x x F(x)x Figure 2. Residual learning: a building block. ImageNet test set, and won the 1st place in the ILSVRC2015 classiﬁcation competition. The extremely deep rep-resentations also have excellent generalization performanceon other recognition tasks, and lead us to further win the1st places on: ImageNet detection, ImageNet localization,COCO detection, and COCO segmentation in ILSVRC &COCO 2015 competitions. This strong evidence shows thatthe residual learning principle is generic, and we expect thatit is applicable in other vision and non-vision problems. 2. Related Wor
+
+补充证据 2：2 way networks have not demonstrated accuracy gains withextremely increased depth (e.g., over 100 layers). 3. Deep Residual Learning 3.1. Residual Learning 3.2. Identity Mapping by Shortcuts We adopt residual learning to every few stacked layers.A building block is shown in Fig. 2. Formally, in this paperwe consider a building block deﬁned as: y = F(x, {Wi}) + x.(1) Here x and y are the input and output vectors of the lay-ers considered.The function F(x, {Wi}) represents theresidual mapping to be learned. For the example in Fig. 2that has two layers, F = W2σ(W1x) in which σ denotes 2This hypothesis, however, is still an open question. See [28].
+
+补充证据 3：2. Related Work Residual Representations. In image recognition, VLAD[18] is a representation that encodes by the residual vectorswith respect to a dictionary, and Fisher Vector [30] can beformulated as a probabilistic version [18] of VLAD. Bothof them are powerful shallow representations for image re-trieval and classiﬁcation [4, 48]. For vector quantization,encoding residual vectors [17] is shown to be more effec-tive than encoding original vectors.In low-level vision and computer graphics, for solv-ing Partial Differential Equations (PDEs), the widely usedMultigrid method [3] reformulates the system as subprob-lems at multiple scales, where each subproblem is respon-sible for the residual solution between a coarser and a ﬁnerscale. An alternative to Multigrid is hierarchical basis pre-conditioning [45, 46], which relies on variables that repre-sent residual vectors between two scales.
+
+说明：该回答未调用外部大模型，只对检索结果做抽取和整理。
+
+来源：
+- 第 1, 2 页，deep-residual-learning_p1_c0006
+- 第 2, 3 页，deep-residual-learning_p2_c0010
+- 第 2 页，deep-residual-learning_p2_c0007
+
+confidence：medium

@@ -1,0 +1,7 @@
+答案：
+根据 Table 3，ResNet-152 的 top-1 错误率为 21.43%，top-5 错误率为 5.71%。
+
+来源：
+- 第 5 页：Table 3 中显示 ResNet-152 的 top-1 err. 为 21.43，top-5 err. 为 5.71。
+
+confidence：high

@@ -1,0 +1,22 @@
+问题：What object detection AP does BERT achieve on COCO?
+
+本地抽取式回答：
+主要证据：1. Question:Does BERT really need sucha large amount of pre-training (128,000words/batch * 1,000,000 steps) to achievehigh ﬁne-tuning accuracy?Answer: Yes, BERTBASE achieves almost1.0% additional accuracy on MNLI whentrained on 1M steps compared to 500k steps. 2. Question: Does MLM pre-training convergeslower than LTR pre-training, since only 15%of words are predicted in each batch ratherthan every word?Answer: The MLM model does convergeslightly slower than the LTR model. How-ever, in terms of absolute accuracy the MLMmodel begins to outperform the LTR modelalmost immediately. C.2Ablation for Different MaskingProcedures In Section 3.1, we mention that BERT uses amixed strategy for masking the target tokens whenpre-training with the masked language model(MLM) objective. The following is an ablationstudy to evaluate the effect of different maskingstrategies. 2004006008001,000 76 78 80 82
+
+补充证据 2：BERTBERT E[CLS]E1 E[SEP]...ENE1’...EM’ C T1 T[SEP]... TN T1’... TM’ [CLS]Tok 1 [SEP]...Tok NTok 1...TokM QuestionParagraph Start/End Span BERT E[CLS]E1 E[SEP]...ENE1’...EM’ C T1 T[SEP]... TN T1’... TM’ [CLS]Tok 1 [SEP]...Tok NTok 1...TokM Masked Sentence AMasked Sentence B Pre-trainingFine-Tuning NSPMask LMMask LM Unlabeled Sentence A and B Pair SQuAD Question Answer Pair NERMNLI Figure 1: Overall pre-training and ﬁne-tuning procedures for BERT. Apart from output layers, the same architec-tures are used in both pre-training and ﬁne-tuning. The same pre-trained model parameters are used to initializemodels for different down-stream tasks. During ﬁne-tuning, all parameters are ﬁne-tuned. [CLS] is a specialsymbol added in front of every input example, and [SEP] is a special separator token (e.g. separating ques-tions/answers). ing and auto-encoder objectives have been usedfor pre-training s
+
+补充证据 3：7For example, the BERT SQuAD model can be trained inaround 30 minutes on a single Cloud TPU to achieve a DevF1 score of 91.0%.8See (10) in https://gluebenchmark.com/faq. SystemMNLI-(m/mm)QQPQNLISST-2CoLASTS-BMRPCRTEAverage392k363k108k67k8.5k5.7k3.5k2.5k- Pre-OpenAI SOTA80.6/80.166.182.393.235.081.086.061.774.0BiLSTM+ELMo+Attn76.4/76.164.879.890.436.073.384.956.871.0OpenAI GPT82.1/81.470.387.491.345.480.082.356.075.1 BERTBASE84.6/83.471.290.593.552.185.888.966.479.6BERTLARGE86.7/85.972.192.794.960.586.589.370.182.1 Table 1: GLUE Test results, scored by the evaluation server (https://gluebenchmark.com/leaderboard).The number below each task denotes the number of training examples. The “Average” column is slightly differentthan the ofﬁcial GLUE score, since we exclude the problematic WNLI set.8 BERT and OpenAI GPT are single-model, single task. F1 scores are reported for QQP and MRPC, Spear
+
+相关图片：fig_015_14（第 15 页）：Figure 4: Illustrations of Fine-tuning BERT on Different Tasks.；fig_003_13（第 3 页）：Figure 1: Overall pre-training and ﬁne-tuning procedures for BERT. Apart from output layers, the same architec-tures are used in both pre-training and ﬁne-tuning. The same pre-trained model parameters are used to initializemodels for different down-stream tasks. During ﬁne-tuning, all parameters are ﬁne-tuned. [CLS] is a specialsymbol added in front of every input example, and [SEP] is a special separator token (e.g. separating ques-tions/answers).；fig_015_08（第 15 页）：Figure 4: Illustrations of Fine-tuning BERT on Different Tasks.
+
+说明：该回答未调用外部大模型，只对检索结果做抽取和整理。
+
+来源：
+- 第 16 页，bert_p16_c0051
+- 第 3 页，bert_p3_c0008
+- 第 5, 6 页，bert_p5_c0018
+- 第 15 页，fig_015_14
+- 第 3 页，fig_003_13
+- 第 15 页，fig_015_08
+
+confidence：medium

@@ -1,0 +1,81 @@
+【文本 1 | 第 13 页 | bert_p13_c0043】
+BERT (Ours)
+TrmTrmTrm
+TrmTrmTrm
+...
+...
+TrmTrmTrm
+TrmTrmTrm
+...
+...
+OpenAI GPT
+Lstm
+ELMo
+LstmLstm
+LstmLstmLstm
+LstmLstmLstm
+LstmLstmLstm
+T1T2 TN...
+...
+...
+...
+...
+E1E2 EN...
+T1T2TN...
+E1E2 EN...
+T1T2 TN...
+E1E2 EN...
+Figure 3: Differences in pre-training model architectures. BERT uses a bidirectional Transformer. OpenAI GPTuses a left-to-right Transformer. ELMo uses the concatenation of independently trained left-to-right and right-to-left LSTMs to generate features for downstream tasks. Among the three, only BERT representations are jointlyconditioned on both left and right context in all layers. In addition to the architecture differences, BERT andOpenAI GPT are ﬁne-tuning approaches, while ELMo is a feature-based approach.
+to converge. In Section C.1 we demonstrate thatMLM does converge marginally slower than a left-to-right model (which predicts every token), butthe empirical improvements of the MLM modelfar outweigh the increased training cost.
+Next Sentence PredictionThe next sentenceprediction task can be illustrated in the followingexamples.
+Input = [CLS] the man went to [MASK] store [SEP]
+he bought a gallon [MASK] milk [SEP]
+Label = IsNext
+Input = [CLS] the man [MASK] to the store [SEP]
+penguin [MASK] are flight ##less birds [SEP]
+Label = NotNext
+A.2Pre-training Procedure
+
+【文本 2 | 第 5, 6 页 | bert_p5_c0018】
+7For example, the BERT SQuAD model can be trained inaround 30 minutes on a single Cloud TPU to achieve a DevF1 score of 91.0%.8See (10) in https://gluebenchmark.com/faq.
+SystemMNLI-(m/mm)QQPQNLISST-2CoLASTS-BMRPCRTEAverage392k363k108k67k8.5k5.7k3.5k2.5k-
+Pre-OpenAI SOTA80.6/80.166.182.393.235.081.086.061.774.0BiLSTM+ELMo+Attn76.4/76.164.879.890.436.073.384.956.871.0OpenAI GPT82.1/81.470.387.491.345.480.082.356.075.1
+BERTBASE84.6/83.471.290.593.552.185.888.966.479.6BERTLARGE86.7/85.972.192.794.960.586.589.370.182.1
+Table 1: GLUE Test results, scored by the evaluation server (https://gluebenchmark.com/leaderboard).The number below each task denotes the number of training examples. The “Average” column is slightly differentthan the ofﬁcial GLUE score, since we exclude the problematic WNLI set.8 BERT and OpenAI GPT are single-model, single task. F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, andaccuracy scores are reported for the other tasks. We exclude entries that use BERT as one of their components.
+
+【文本 3 | 第 13, 14 页 | bert_p13_c0046】
+• Batch size: 16, 32
+13https://cloudplatform.googleblog.com/2018/06/Cloud-TPU-now-offers-preemptible-pricing-and-global-availability.html
+• Learning rate (Adam): 5e-5, 3e-5, 2e-5• Number of epochs: 2, 3, 4
+We also observed that large data sets (e.g.,100k+ labeled training examples) were far lesssensitive to hyperparameter choice than small datasets. Fine-tuning is typically very fast, so it is rea-sonable to simply run an exhaustive search overthe above parameters and choose the model thatperforms best on the development set.
+A.4Comparison of BERT, ELMo ,andOpenAI GPT
+Here we studies the differences in recent popularrepresentation learning models including ELMo,OpenAI GPT and BERT. The comparisons be-tween the model architectures are shown visuallyin Figure 3. Note that in addition to the architec-ture differences, BERT and OpenAI GPT are ﬁne-tuning approaches, while ELMo is a feature-basedapproach.The most comparable existing pre-trainingmethod to BERT is OpenAI GPT, which trains aleft-to-right Transformer LM on a large text cor-pus. In fact, many of the design decisions in BERTwere intentionally made to make it as close toGPT as possible so that the two methods could beminimally compared. The core argument of thiswork is that the bi-directionality and the two pre-training tasks presented in Section 3.1 account forthe majority of the empirical improvements, butwe do note that there are several other differencesbetween how BERT and GPT were trained:
+
+【文本 4 | 第 14 页 | bert_p14_c0047】
+• GPT is trained on the BooksCorpus (800Mwords); BERT is trained on the BooksCor-pus (800M words) and Wikipedia (2,500Mwords).
+• GPT uses a sentence separator ([SEP]) andclassiﬁer token ([CLS]) which are only in-troduced at ﬁne-tuning time; BERT learns[SEP], [CLS] and sentence A/B embed-dings during pre-training.
+• GPT was trained for 1M steps with a batchsize of 32,000 words; BERT was trained for1M steps with a batch size of 128,000 words.
+• GPT used the same learning rate of 5e-5 forall ﬁne-tuning experiments; BERT chooses atask-speciﬁc ﬁne-tuning learning rate whichperforms the best on the development set.
+To isolate the effect of these differences, we per-form ablation experiments in Section 5.1 whichdemonstrate that the majority of the improvementsare in fact coming from the two pre-training tasksand the bidirectionality they enable.
+A.5Illustrations of Fine-tuning on DifferentTasks
+The illustration of ﬁne-tuning BERT on differenttasks can be seen in Figure 4. Our task-speciﬁcmodels are formed by incorporating BERT withone additional output layer, so a minimal num-ber of parameters need to be learned from scratch.Among the tasks, (a) and (b) are sequence-leveltasks while (c) and (d) are token-level tasks. Inthe ﬁgure, E represents the input embedding, Tirepresents the contextual representation of token i,[CLS] is the special symbol for classiﬁcation out-put, and [SEP] is the special symbol to separatenon-consecutive token sequences.
+BDetailed Experimental Setup
+B.1Detailed Descriptions for the GLUEBenchmark Experiments.
+
+【文本 5 | 第 6 页 | bert_p6_c0019】
+We use a batch size of 32 and ﬁne-tune for 3epochs over the data for all GLUE tasks. For eachtask, we selected the best ﬁne-tuning learning rate(among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set.Additionally, for BERTLARGE we found that ﬁne-tuning was sometimes unstable on small datasets,so we ran several random restarts and selected thebest model on the Dev set. With random restarts,we use the same pre-trained checkpoint but per-form different ﬁne-tuning data shufﬂing and clas-siﬁer layer initialization.9
+Results are presented in Table 1.BothBERTBASE and BERTLARGE outperform all sys-tems on all tasks by a substantial margin, obtaining4.5% and 7.0% respective average accuracy im-provement over the prior state of the art. Note thatBERTBASE and OpenAI GPT are nearly identicalin terms of model architecture apart from the at-tention masking. For the largest and most widelyreported GLUE task, MNLI, BERT obtains a 4.6%absolute accuracy improvement. On the ofﬁcialGLUE leaderboard10, BERTLARGE obtains a scoreof 80.5, compared to OpenAI GPT, which obtains72.8 as of the date of writing.We ﬁnd that BERTLARGE signiﬁcantly outper-forms BERTBASE across all tasks, especially thosewith very little training data. The effect of modelsize is explored more thoroughly in Section 5.2.
+4.2SQuAD v1.1
+TheStanfordQuestionAnsweringDataset(SQuAD v1.1) is a collection of 100k crowd-sourced question/answer pairs (Rajpurkar et al.,2016).Given a question and a passage from
+
+【图片 1 | 第 3 页 | fig_003_13】
+图注：Figure 1: Overall pre-training and ﬁne-tuning procedures for BERT. Apart from output layers, the same architec-tures are used in both pre-training and ﬁne-tuning. The same pre-trained model parameters are used to initializemodels for different down-stream tasks. During ﬁne-tuning, all parameters are ﬁne-tuned. [CLS] is a specialsymbol added in front of every input example, and [SEP] is a special separator token (e.g. separating ques-tions/answers).
+图片路径：E:\多模态应用\projects\RAG问答系统\data\processed\bert\figures\fig_003_13.png
+
+【图片 2 | 第 15 页 | fig_015_14】
+图注：Figure 4: Illustrations of Fine-tuning BERT on Different Tasks.
+图片路径：E:\多模态应用\projects\RAG问答系统\data\processed\bert\figures\fig_015_14.png
+
+【图片 3 | 第 15 页 | fig_015_02】
+图注：Figure 4: Illustrations of Fine-tuning BERT on Different Tasks.
+图片路径：E:\多模态应用\projects\RAG问答系统\data\processed\bert\figures\fig_015_02.png

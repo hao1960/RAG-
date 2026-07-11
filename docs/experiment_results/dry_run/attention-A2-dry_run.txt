@@ -1,0 +1,181 @@
+【文本 1 | 第 2, 3 页 | attention-is-all-you-need_p2_c0006】
+To the best of our knowledge, however, the Transformer is the first transduction model relyingentirely on self-attention to compute representations of its input and output without using sequence-aligned RNNs or convolution. In the following sections, we will describe the Transformer, motivateself-attention and discuss its advantages over models such as [17, 18] and [9].
+3Model Architecture
+Most competitive neural sequence transduction models have an encoder-decoder structure [5, 2, 35].Here, the encoder maps an input sequence of symbol representations (x1, ..., xn) to a sequenceof continuous representations z = (z1, ..., zn). Given z, the decoder then generates an outputsequence (y1, ..., ym) of symbols one element at a time. At each step the model is auto-regressive[10], consuming the previously generated symbols as additional input when generating the next.
+2
+Figure 1: The Transformer - model architecture.
+The Transformer follows this overall architecture using stacked self-attention and point-wise, fullyconnected layers for both the encoder and decoder, shown in the left and right halves of Figure 1,respectively.
+3.1Encoder and Decoder Stacks
+
+【文本 2 | 第 2, 3 页 | attention-is-all-you-need_p2_c0007】
+2
+Figure 1: The Transformer - model architecture.
+The Transformer follows this overall architecture using stacked self-attention and point-wise, fullyconnected layers for both the encoder and decoder, shown in the left and right halves of Figure 1,respectively.
+3.1Encoder and Decoder Stacks
+Encoder:The encoder is composed of a stack of N = 6 identical layers. Each layer has twosub-layers. The first is a multi-head self-attention mechanism, and the second is a simple, position-wise fully connected feed-forward network. We employ a residual connection [11] around each ofthe two sub-layers, followed by layer normalization [1]. That is, the output of each sub-layer isLayerNorm(x + Sublayer(x)), where Sublayer(x) is the function implemented by the sub-layeritself. To facilitate these residual connections, all sub-layers in the model, as well as the embeddinglayers, produce outputs of dimension dmodel = 512.
+
+【文本 3 | 第 2 页 | attention-is-all-you-need_p2_c0004】
+In this work we propose the Transformer, a model architecture eschewing recurrence and insteadrelying entirely on an attention mechanism to draw global dependencies between input and output.The Transformer allows for significantly more parallelization and can reach a new state of the art intranslation quality after being trained for as little as twelve hours on eight P100 GPUs.
+2Background
+The goal of reducing sequential computation also forms the foundation of the Extended Neural GPU[16], ByteNet [18] and ConvS2S [9], all of which use convolutional neural networks as basic buildingblock, computing hidden representations in parallel for all input and output positions. In these models,the number of operations required to relate signals from two arbitrary input or output positions growsin the distance between positions, linearly for ConvS2S and logarithmically for ByteNet. This makesit more difficult to learn dependencies between distant positions [12]. In the Transformer this isreduced to a constant number of operations, albeit at the cost of reduced effective resolution dueto averaging attention-weighted positions, an effect we counteract with Multi-Head Attention asdescribed in section 3.2.
+
+【文本 4 | 第 14, 15 页 | attention-is-all-you-need_p14_c0033】
+The
+Law
+will
+never
+be
+perfect
+,
+but
+its
+application
+should
+be
+just
+-
+this
+is
+what
+we
+are
+missing
+,
+in
+my
+opinion
+.
+<EOS>
+<pad>
+Figure 4: Two attention heads, also in layer 5 of 6, apparently involved in anaphora resolution. Top:Full attentions for head 5. Bottom: Isolated attentions from just the word ‘its’ for attention heads 5and 6. Note that the attentions are very sharp for this word.
+14
+Input-Input Layer5
+The
+Law
+will
+never
+be
+perfect
+,
+but
+its
+application
+should
+be
+just
+-
+this
+is
+what
+we
+are
+missing
+,
+in
+my
+opinion
+.
+<EOS>
+<pad>
+The
+Law
+will
+never
+be
+perfect
+,
+but
+its
+application
+should
+be
+just
+-
+this
+is
+what
+we
+are
+missing
+,
+in
+my
+opinion
+.
+<EOS>
+<pad>
+Input-Input Layer5
+The
+Law
+will
+never
+be
+perfect
+,
+but
+its
+application
+should
+be
+just
+-
+this
+is
+what
+we
+are
+missing
+,
+in
+my
+opinion
+.
+<EOS>
+<pad>
+The
+Law
+will
+never
+be
+perfect
+,
+but
+its
+application
+should
+be
+just
+-
+this
+is
+what
+we
+are
+missing
+,
+in
+my
+opinion
+.
+<EOS>
+<pad>
+Figure 5: Many of the attention heads exhibit behaviour that seems related to the structure of thesentence. We give two such examples above, from two different heads from the encoder self-attentionat layer 5 of 6. The heads clearly learned to perform different tasks.
+15
+
+【文本 5 | 第 2 页 | attention-is-all-you-need_p2_c0005】
+Self-attention, sometimes called intra-attention is an attention mechanism relating different positionsof a single sequence in order to compute a representation of the sequence. Self-attention has beenused successfully in a variety of tasks including reading comprehension, abstractive summarization,textual entailment and learning task-independent sentence representations [4, 27, 28, 22].
+End-to-end memory networks are based on a recurrent attention mechanism instead of sequence-aligned recurrence and have been shown to perform well on simple-language question answering andlanguage modeling tasks [34].
+To the best of our knowledge, however, the Transformer is the first transduction model relyingentirely on self-attention to compute representations of its input and output without using sequence-aligned RNNs or convolution. In the following sections, we will describe the Transformer, motivateself-attention and discuss its advantages over models such as [17, 18] and [9].
+3Model Architecture
+
+【图片 1 | 第 4 页 | fig_004_02】
+图注：Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of severalattention layers running in parallel.
+图片路径：E:\多模态应用\projects\RAG问答系统\data\processed\attention-is-all-you-need\figures\fig_004_02.png
+
+【图片 2 | 第 4 页 | fig_004_01】
+图注：Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of severalattention layers running in parallel.
+图片路径：E:\多模态应用\projects\RAG问答系统\data\processed\attention-is-all-you-need\figures\fig_004_01.png
+
+【图片 3 | 第 3 页 | fig_003_01】
+图注：Figure 1: The Transformer - model architecture.
+图片路径：E:\多模态应用\projects\RAG问答系统\data\processed\attention-is-all-you-need\figures\fig_003_01.png

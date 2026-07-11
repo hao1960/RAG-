@@ -16,6 +16,11 @@ Thumbs.db
 *.swo
 *~
 
+# LaTeX 编辑器与编译临时文件
+*.synctex
+*.synctex.gz
+*.synctex(busy)
+
 # IDE 个人配置
 .vscode/
 .idea/

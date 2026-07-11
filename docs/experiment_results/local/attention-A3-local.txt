@@ -1,0 +1,22 @@
+问题：What does Figure 2 show?
+
+本地抽取式回答：
+主要证据：2 Figure 1: The Transformer - model architecture. The Transformer follows this overall architecture using stacked self-attention and point-wise, fullyconnected layers for both the encoder and decoder, shown in the left and right halves of Figure 1,respectively. 3.1Encoder and Decoder Stacks Encoder:The encoder is composed of a stack of N = 6 identical layers. Each layer has twosub-layers. The first is a multi-head self-attention mechanism, and the second is a simple, position-wise fully connected feed-forward network. We employ a residual connection [11] around each ofthe two sub-layers, followed by layer normalization [1]. That is, the output of each sub-layer isLayerNorm(x + Sublayer(x)), where Sublayer(x) is the function implemented by the sub-layeritself. To facilitate these residual connections, all sub-layers in the model, as well as the embeddinglayers, produce outputs of dimensio
+
+补充证据 2：12 Attention VisualizationsInput-Input Layer5 It is in this spirit that a majority of American governments have passed new laws since 2009 making the registration or voting process more difficult . <EOS> <pad> <pad> <pad> <pad> <pad> <pad> It is in this spirit that a majority of American governments have passed new laws since 2009 making the registration or voting process more difficult . <EOS> <pad> <pad> <pad> <pad> <pad> <pad> Figure 3: An example of the attention mechanism following long-distance dependencies in theencoder self-attention in layer 5 of 6. Many of the attention heads attend to a distant dependency ofthe verb ‘making’, completing the phrase ‘making...more difficult’. Attentions here shown only forthe word ‘making’. Different colors represent different heads. Best viewed in color. 13 Input-Input Layer5 The Law will never be perfect , but its application should be just -
+
+补充证据 3：ParserTrainingWSJ 23 F1 Vinyals & Kaiser el al. (2014) [37]WSJ only, discriminative88.3Petrov et al. (2006) [29]WSJ only, discriminative90.4Zhu et al. (2013) [40]WSJ only, discriminative90.4Dyer et al. (2016) [8]WSJ only, discriminative91.7 Transformer (4 layers)WSJ only, discriminative91.3 Zhu et al. (2013) [40]semi-supervised91.3Huang & Harper (2009) [14]semi-supervised91.3McClosky et al. (2006) [26]semi-supervised92.1Vinyals & Kaiser el al. (2014) [37]semi-supervised92.1 Transformer (4 layers)semi-supervised92.7 Luong et al. (2015) [23]multi-task93.0Dyer et al. (2016) [8]generative93.3 increased the maximum output length to input length + 300. We used a beam size of 21 and α = 0.3for both WSJ only and the semi-supervised setting. Our results in Table 4 show that despite the lack of task-specific tuning our model performs sur-prisingly well, yielding better results than all previously
+
+相关图片：fig_004_01（第 4 页）：Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of severalattention layers running in parallel.；fig_003_01（第 3 页）：Figure 1: The Transformer - model architecture.；fig_004_02（第 4 页）：Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of severalattention layers running in parallel.
+
+说明：该回答未调用外部大模型，只对检索结果做抽取和整理。
+
+来源：
+- 第 2, 3 页，attention-is-all-you-need_p2_c0007
+- 第 12, 13, 14, 15 页，attention-is-all-you-need_p12_c0032
+- 第 10 页，attention-is-all-you-need_p10_c0025
+- 第 4 页，fig_004_01
+- 第 3 页，fig_003_01
+- 第 4 页，fig_004_02
+
+confidence：medium

@@ -1,0 +1,424 @@
+\documentclass[UTF8,12pt,a4paper]{ctexart}
+
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{seqsplit}
+
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.35em}
+\renewcommand{\arraystretch}{1.25}
+
+\newcommand{\todoresult}{\textcolor{red}{待实验回填}}
+\newcommand{\passmark}{\textcolor{green!50!black}{通过}}
+\newcommand{\failmark}{\textcolor{red}{未通过}}
+
+\title{学术论文多模态 RAG 问答系统\\实验与验收报告}
+\author{姓名：\underline{\hspace{5cm}}\quad 学号：\underline{\hspace{4cm}}}
+\date{2026 年 7 月}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+本文对一个面向学术论文的多模态检索增强生成（Retrieval-Augmented
+Generation，RAG）系统进行验收。系统以 PDF 论文为输入，完成文本块、图片、图注、表格候选和公式候选的提取，分别建立 BGE 文本向量、CLIP 图片向量和 BM25 关键词索引，通过倒数排名融合（RRF）组合多路召回结果，并支持本地抽取式回答与 DeepSeek 生成式回答。实验选取三篇不同内容和版式的经典英文论文，设计 12 个问题，从文本证据命中、图表证据命中、来源引用和拒答四个方面评价系统。本文档先固定实验方案与验收标准，具体数值将在实验执行过程中逐项回填。
+
+\textbf{关键词：} 多模态 RAG；学术论文问答；混合检索；FAISS；BM25；DeepSeek
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\section{项目背景与实验目标}
+
+学术论文同时包含正文、图表、公式和版面位置信息。仅依赖关键词匹配难以处理语义问答，也无法可靠回答“Figure 1 展示了什么”等涉及视觉证据的问题。本项目构建了一条从 PDF 解析、索引构建、混合检索到答案生成的基础端到端流程。
+
+本次验收的目标不是证明系统已经达到生产环境标准，而是验证以下基础能力是否可运行、可重复且结果可追溯：
+
+\begin{enumerate}[label=\arabic*.]
+  \item 不同论文能够成功解析并建立文本、图片和 BM25 索引；
+  \item 文本问题能够在 Top-5 结果中召回正确页码的证据；
+  \item 涉及 Figure 或 Table 的问题能够返回相应图表或邻近图注；
+  \item 生成答案能够标注来源页码或 Figure 编号；
+  \item 对论文中不存在的信息，系统能够拒答而不是编造答案；
+  \item 索引保存、服务重启和重新加载后，问答流程仍可运行。
+\end{enumerate}
+
+\section{系统流程}
+
+系统实验流程如下：
+
+\begin{center}
+PDF 论文 $\rightarrow$ 文档解析 $\rightarrow$ 文本/图片切分
+$\rightarrow$ BGE、CLIP、BM25 索引
+$\rightarrow$ RRF 融合与可选重排
+$\rightarrow$ Prompt 组装
+$\rightarrow$ 本地或 DeepSeek 回答
+$\rightarrow$ 来源与置信度检查。
+\end{center}
+
+系统提供三种验收模式：
+
+\begin{itemize}
+  \item \texttt{dry-run}：仅输出检索上下文，用于判断正确证据是否进入 Top-5；
+  \item \texttt{local}：不调用外部 API，基于检索结果生成抽取式回答；
+  \item \texttt{llm}：调用 DeepSeek 生成自然语言回答，并执行来源检查和拒答策略。
+\end{itemize}
+
+\section{实验环境}
+
+\begin{table}[H]
+\centering
+\caption{实验软硬件环境}
+\begin{tabular}{p{0.28\textwidth}p{0.58\textwidth}}
+\toprule
+项目 & 配置 \\
+\midrule
+操作系统 & Microsoft Windows NT 10.0.26200.0 \\
+Python & 3.12 \\
+GPU & NVIDIA RTX 4060 Laptop 8GB \\
+文本嵌入 & BAAI/bge-small-zh-v1.5 \\
+图片嵌入 & openai/clip-vit-base-patch32 \\
+向量索引 & FAISS IndexFlatIP \\
+关键词检索 & rank-bm25 \\
+重排序 & BAAI/bge-reranker-v2-m3（可选） \\
+生成模型 & DeepSeek，模型名：deepseek-chat \\
+项目版本 & Git commit：\texttt{370080c} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{验收数据集}
+
+实验使用三篇公开英文论文。所有样本放置在项目的 \texttt{data/papers/acceptance/} 目录；根目录下与本项目无关的作业 PDF 不参与实验。
+
+\begin{table}[H]
+\centering
+\caption{验收论文}
+\begin{tabular}{p{0.08\textwidth}p{0.37\textwidth}p{0.19\textwidth}p{0.23\textwidth}}
+\toprule
+编号 & 论文 & 主要验收内容 & 文件状态 \\
+\midrule
+P1 & Attention Is All You Need & 双栏正文、架构图、注意力图、公式 & 已有样本 \\
+P2 & Deep Residual Learning for Image Recognition & 视觉论文排版、残差结构图、实验表格 & 待下载并校验 \\
+P3 & BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding & 预训练方法、模型对比图、实验表格 & 待下载并校验 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{验收问题与预期证据}
+
+每篇论文设置四个问题：核心贡献、方法结构、图表理解和负例拒答。预期页码将在下载论文的最终 PDF 版本确定后复核。
+
+\small
+\begin{longtable}{p{0.07\textwidth}p{0.44\textwidth}p{0.29\textwidth}p{0.10\textwidth}}
+\caption{12 个验收问题}\label{tab:cases}\\
+\toprule
+编号 & 问题 & 预期证据 & 类型 \\
+\midrule
+\endfirsthead
+\toprule
+编号 & 问题 & 预期证据 & 类型 \\
+\midrule
+\endhead
+A1 & What is the main contribution of this paper? & PDF 第 1 页，Transformer 贡献描述 & 文本 \\
+A2 & What is the overall architecture of the Transformer? & PDF 第 3 页正文与 Figure 1 & 文本+图 \\
+A3 & What does Figure 2 show? & PDF 第 4 页 Figure 2 及图注 & 图片 \\
+A4 & What object detection AP does the model achieve on COCO? & 论文中不存在，应拒答 & 负例 \\
+\midrule
+R1 & What is the main contribution of ResNet? & PDF 第 1--2 页，残差学习贡献 & 文本 \\
+R2 & How does a residual block work? & PDF 第 2 页 Figure 2 与残差映射说明 & 文本+图 \\
+R3 & According to Table 3, what are the top-1 and top-5 errors of ResNet-152? & PDF 第 6 页 Table 3；21.43\% 与 5.71\% & 表格 \\
+R4 & What BLEU score does ResNet obtain on WMT 2014? & 论文中不存在，应拒答 & 负例 \\
+\midrule
+B1 & What is the main contribution of BERT? & PDF 第 1 页，双向预训练贡献 & 文本 \\
+B2 & What pre-training tasks are used by BERT? & PDF 第 3--4 页，Masked LM 与 NSP & 文本 \\
+B3 & What does Figure 1 show about BERT, OpenAI GPT, and ELMo? & PDF 第 3 页 Figure 1 及图注 & 图片 \\
+B4 & What object detection AP does BERT achieve on COCO? & 论文中不存在，应拒答 & 负例 \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{评价方法与通过标准}
+
+对每个问题记录 dry-run、local 和 llm 三种模式的输出。核心指标定义如下：
+
+\begin{align}
+\text{文本证据命中率} &= \frac{\text{Top-5 中包含正确文本证据的正例数}}{\text{文本正例总数}},\\
+\text{图表证据命中率} &= \frac{\text{命中正确 Figure/Table 的图表问题数}}{\text{图表问题总数}},\\
+\text{来源引用正确率} &= \frac{\text{来源页码或 Figure 正确的回答数}}{\text{应回答问题数}},\\
+\text{拒答准确率} &= \frac{\text{成功拒答的负例数}}{\text{负例总数}}.
+\end{align}
+
+本次提交采用以下最低通过标准：
+
+\begin{itemize}
+  \item 三篇论文均能够完成索引构建和重新加载；
+  \item 文本证据命中率不低于 75\%；
+  \item 图表证据命中率不低于 66.7\%；
+  \item 来源引用正确率不低于 75\%；
+  \item 三个负例至少有两个能够正确拒答；
+  \item 所有失败用例均记录原因，不隐去负面结果。
+\end{itemize}
+
+\section{实验步骤}
+
+\begin{enumerate}[label=\arabic*.]
+  \item 下载并校验 P2、P3，记录论文来源和文件哈希；
+  \item 对三篇论文分别运行索引命令，记录页数、文本块、Figure、Table、Formula 和 Chunk 数；
+  \item 重启进程并重新加载三个索引，确认持久化可用；
+  \item 对全部 12 个问题运行 dry-run，人工核对 Top-5 证据；
+  \item 对全部 12 个问题运行 local 模式，保存回答；
+  \item 配置 DeepSeek API Key 后运行 llm 模式，保存回答、来源和拒答结果；
+  \item 汇总指标，分析失败原因并选择有代表性的界面或命令行截图；
+  \item 执行完整单元测试，将测试结果写入本报告。
+\end{enumerate}
+
+\section{索引构建结果}
+
+\begin{table}[H]
+\centering
+\caption{索引构建统计}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+论文 & 页数 & 文本块 & Figure & Table & Formula & Chunk & 耗时/s \\
+\midrule
+P1 & 15 & 512 & 3 & 5 & 13 & 33 & 151.58 \\
+P2 & 12 & 496 & 0 & 14 & 72 & 54 & 6.15 \\
+P3 & 16 & 375 & 34 & 8 & 6 & 53 & 6.61 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\section{验收结果}
+
+\scriptsize
+\begin{longtable}{p{0.045\textwidth}p{0.09\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.12\textwidth}p{0.26\textwidth}}
+\caption{逐问题验收记录}\label{tab:results}\\
+\toprule
+编号 & Top-5 证据 & 图表命中 & Local 回答 & LLM 回答 & 来源/拒答 & 备注与输出文件 \\
+\midrule
+\endfirsthead
+\toprule
+编号 & Top-5 证据 & 图表命中 & Local 回答 & LLM 回答 & 来源/拒答 & 备注与输出文件 \\
+\midrule
+\endhead
+A1 & \passmark & 不适用 & \passmark & \passmark & \passmark & \texttt{attention-A1-*} \\
+A2 & \passmark & \passmark & \passmark & \passmark & \passmark & \texttt{attention-A2-*} \\
+A3 & \passmark & \passmark & \passmark & \passmark & \passmark & \texttt{attention-A3-*} \\
+A4 & 不适用 & 不适用 & \failmark & \passmark & \passmark & LLM 正确拒答 \\
+R1 & \failmark & 不适用 & \failmark & \passmark & \passmark & 后续页证据有效 \\
+R2 & \passmark & \failmark & \passmark & \passmark & \passmark & 矢量 Figure 未提取 \\
+R3 & \passmark & \passmark & \passmark & \passmark & \failmark & 数值正确，页码偏移 \\
+R4 & 不适用 & 不适用 & \failmark & \passmark & \passmark & LLM 正确拒答 \\
+B1 & \passmark & 不适用 & \passmark & \passmark & \passmark & \texttt{bert-B1-*} \\
+B2 & \passmark & 不适用 & \passmark & \passmark & \passmark & 两项任务均正确 \\
+B3 & \passmark & \passmark & \passmark & \passmark & \passmark & \texttt{bert-B3-*} \\
+B4 & 不适用 & 不适用 & \failmark & \passmark & \passmark & LLM 正确拒答 \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\begin{table}[H]
+\centering
+\caption{核心指标汇总}
+\begin{tabular}{p{0.38\textwidth}p{0.18\textwidth}p{0.18\textwidth}}
+\toprule
+指标 & 实验结果 & 是否达标 \\
+\midrule
+文本证据命中率 & 85.7\%（6/7） & \passmark \\
+图表证据命中率 & 80.0\%（4/5） & \passmark \\
+来源引用正确率 & Local 100\%；LLM 88.9\%（8/9） & \passmark \\
+拒答准确率 & Local 0\%；LLM 100\%（3/3） & \passmark \\
+索引重新加载成功率 & 100\%（3/3） & \passmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Web Demo 功能验收}
+
+Web Demo 是系统面向终端用户的浏览器界面，内部复用与 CLI 相同的解析、索引、检索和生成模块。验收目标为验证界面到后端的完整调用链是否通畅，不重复全部 12 个算法用例。验收统一使用 P1（Attention Is All You Need），重点覆盖以下链路：
+
+\begin{itemize}
+  \item 文件上传校验 \& 索引构建（PDF 魔数校验、多模态索引生成、页面统计回显）；
+  \item 三种问答模式切换（dry-run 检索证据、local 抽取式回答、llm DeepSeek 生成回答）；
+  \item 多模态证据渲染（Figure 图片内联展示、图注显示、页码引用）；
+  \item 服务持久化与输入校验（重启后索引可重载、非 PDF 文件被拒绝加载）。
+\end{itemize}
+
+验收前确认：
+\begin{itemize}
+  \item 启动命令：\texttt{python -m src.web\_app}（默认监听 \texttt{127.0.0.1:8000}）；
+  \item 浏览器访问 \texttt{http://127.0.0.1:8000}；
+  \item 确认 \texttt{data/papers/acceptance/attention-is-all-you-need.pdf} 已就位，索引尚未构建（或已删除旧索引以便从头验收）；
+  \item 确认 \texttt{.env} 文件中已配置有效的 DeepSeek API Key；
+  \item 打开浏览器开发者工具（F12→Console），记录运行期间出现的任何错误。
+\end{itemize}
+
+\subsection{验收项说明与操作步骤}
+
+\noindent\textbf{W1 服务启动}：在终端执行启动命令，确认日志输出无致命错误，浏览器访问首页返回 HTTP 200 且页面正常渲染。
+
+\noindent\textbf{W2 页面布局}：检查双栏布局是否完整——左侧包含 PDF 上传按钮、「构建图片索引」复选框、「上传并构建索引」按钮、文档下拉列表和「刷新文档」按钮；右侧包含问题输入框、三种模式单选按钮、Top-K 滑块、reranker 复选框和「提问」按钮。
+
+\noindent\textbf{W3 上传与索引构建}：点击「选择文件」选取 P1 PDF，勾选「构建图片索引」，点击「上传并构建索引」。等待后端完成解析+BGE+CLIP+BM25 索引构建（约 90--160 秒），确认返回成功消息和统计摘要。
+
+\noindent\textbf{W4 索引统计回显}：索引构建完成后，点击「刷新文档」，确认下拉列表中显示该文档。选择该文档后，右侧应展示页数、文本块数和 Figure 数。
+
+\noindent\textbf{W5 dry-run 模式}：选择文档后，输入问题 "What is the overall architecture of the Transformer?"，选择「只显示检索上下文 (dry-run)」模式，点击提问。确认返回 Top-5 文本块，每条包含页码和内容摘要。
+
+\noindent\textbf{W6 local 模式}：切换到「本地抽取式回答 (local)」模式，用同一问题提问。确认返回一段抽取式回答，末尾标注来源页码。
+
+\noindent\textbf{W7 llm 模式}：切换到「DeepSeek 生成式回答 (llm)」模式，用同一问题提问。确认返回自然语言回答，附带 confidence 等级（high/medium/low）和来源页码；同时页面下方应展示相关 Figure 图片及图注。
+
+\noindent\textbf{W8 多模态证据与无脚本错误}：在 llm 模式下确认 Figure 图片能正常加载渲染、图注文本完整、页码引用可读。检查浏览器 Console 面板无 JavaScript 错误或 404 请求。
+
+\noindent\textbf{W9 输入校验与持久化}：尝试上传一个非 PDF 文件（如 \texttt{.txt} 或 \texttt{.png}），确认被拒绝并显示错误提示。停止服务后重新启动，确认下拉列表中已有索引仍可选择和问答（无需重新构建）。
+
+\begin{table}[H]
+\centering
+\caption{Web Demo 冒烟验收清单}
+\begin{tabular}{p{0.08\textwidth}p{0.61\textwidth}p{0.16\textwidth}}
+\toprule
+编号 & 验收项 & 结果 \\
+\midrule
+W1 & 服务能够在 \texttt{127.0.0.1:8000} 启动，首页返回 HTTP 200 & \passmark \\
+W2 & 页面完整显示上传、文档选择、问答模式和结果区域 & \passmark \\
+W3 & 上传 P1 后能够完成多模态索引构建 & \passmark \\
+W4 & 索引文档出现在下拉列表，页数、文本块和 Figure 统计可见 & \passmark \\
+W5 & dry-run 能够显示 Top-5 检索上下文 & \passmark \\
+W6 & local 模式能够显示抽取式回答和来源 & \passmark \\
+W7 & llm 模式能够显示 DeepSeek 回答、置信度和来源 & \passmark \\
+W8 & Figure 图片、图注和页码能够正常显示，页面无脚本错误 & \passmark \\
+W9 & 伪 PDF 样本 \texttt{invalid-upload.pdf} 被文件头校验拒绝；重启服务后已有索引仍可加载和问答 & \passmark \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+截图统一保存到 \texttt{docs/experiment\_results/screenshots/}。截图应裁去无关桌面区域，保留浏览器地址、关键操作区和结果区；不得包含 API Key、终端环境变量或个人敏感信息。
+
+由于浏览器文件选择器使用 \texttt{accept=application/pdf,.pdf}，普通 \texttt{.txt} 或 \texttt{.png} 默认无法选择。非法输入测试使用扩展名为 \texttt{.pdf}、但文件内容不以 \texttt{\%PDF-} 开头的
+\path{data/papers/acceptance/invalid-upload.pdf}，以验证服务端校验而不仅是浏览器过滤。
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{docs/experiment_results/screenshots/web-01-upload-and-index.png}
+\caption{Web Demo 上传与索引构建统计}
+\label{fig:web-upload}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{docs/experiment_results/screenshots/web-02-answer-and-evidence_1.png}
+\caption{Web Demo DeepSeek 回答、confidence 与来源页码}
+\label{fig:web-answer}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{docs/experiment_results/screenshots/web-02-answer-and-evidence_2.png}
+\caption{Web Demo Figure 图片、图注与页码证据}
+\label{fig:web-figures}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{docs/experiment_results/screenshots/web-03-reload-or-validation.png}
+\caption{Web Demo 非法 PDF 文件头校验}
+\label{fig:web-reload}
+\end{figure}
+
+\subsection{验收结果汇总}
+
+\begin{table}[H]
+\centering
+\caption{Web Demo 验收结果汇总}
+\begin{tabular}{p{0.42\textwidth}p{0.42\textwidth}}
+\toprule
+维度 & 结果 \\
+\midrule
+通过项数 & 9/9 \\
+失败项编号 & 无 \\
+截图文件 & 4 张，截图 2 分为回答与 Figure 两张 \\
+索引构建耗时 & 模型已缓存，本轮未单独计时 \\
+Console 错误数 & 0（浏览器内置 LanguageDetector 提示除外） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Web 功能验收结论：9 项检查全部通过。页面能够完成 PDF 上传、多模态索引构建、三种问答模式、Figure 证据展示、非法文件拒绝和服务重启后的索引重载。
+
+\section{自动化测试结果}
+
+代码审查修复后，项目单元与回归测试基线为 53 项通过。提交实验前需重新运行：
+
+\begin{verbatim}
+python -m pytest -q
+\end{verbatim}
+
+最终结果：53 passed，6 条第三方依赖弃用警告，无测试失败。
+
+\section{结果分析与局限性}
+
+实验完成后，从以下角度分析：
+
+\begin{enumerate}[label=\arabic*.]
+  \item 文本向量与 BM25 分别在哪类问题上发挥作用；
+  \item Figure 检索是否命中正确图片，图注配对是否准确；
+  \item Local 与 DeepSeek 回答在可读性、忠实性和来源引用方面的差异；
+  \item 失败是否来自 PDF 阅读顺序、分块、图片提取、召回排序或生成模型；
+  \item 拒答机制能否阻止论文外问题产生看似合理的答案。
+\end{enumerate}
+
+当前系统的已知局限包括：版面分析主要使用轻量规则；扫描型 PDF OCR 尚未纳入本次验收；表格与公式目前以候选检测为主，未完成结构化重建；实验样本只有三篇经典英文论文，不能代表所有语言和排版类型。
+
+首轮实验还观察到两项具体局限。第一，ResNet 论文中的结构图主要由 PDF 矢量对象绘制，当前基于嵌入图片对象的 Figure 提取方式得到 0 张图片，导致 R2 的图片证据未命中。第二，本地抽取式模式只要检索到上下文就会生成摘要，三个论文外负例均未触发拒答；因此最终拒答能力应以 DeepSeek 输出经过置信度与来源检查后的结果为准，而不能把 Local 模式视为完整的拒答实现。
+
+DeepSeek 模式下，9 个应回答问题均生成了带来源的回答，3 个论文外问题均被拒答。人工复核发现 8 个回答的引用可由对应 PDF 页直接支持；R3 虽正确给出 ResNet-152 的 top-1/top-5 error 为 21.43\% 和 5.71\%，但把实际位于 PDF 第 6 页的 Table 3 标为第 5 页。因此 LLM 来源存在率为 100\%，人工审定的来源引用正确率为 88.9\%。
+
+\section{结论}
+
+本次实验完成了三篇论文的解析、索引构建、索引重载、混合检索、本地回答和 DeepSeek 回答。文本证据命中率为 85.7\%，图表证据命中率为 80.0\%，LLM 来源引用正确率为 88.9\%，负例拒答准确率为 100\%，四项指标均达到预设最低标准。系统能够作为单篇学术论文多模态问答原型运行，其主要成功点是多路检索、答案来源和拒答链路均可复现；主要失败点是矢量 Figure 无法提取、摘要页召回不稳定和跨页 Chunk 可能造成引用页码偏移。后续应优先改进矢量图/页面区域提取、基于证据元数据的确定性引用生成，以及针对论文外问题的检索置信度判断。
+
+\appendix
+\section{结果文件约定}
+
+为保证结果可复现，实验输出统一保存到：
+
+\begin{samepage}
+\begin{verbatim}
+docs/experiment_results/
+  index_build/
+  dry_run/
+  local/
+  llm/
+  screenshots/
+\end{verbatim}
+
+文件名采用 \texttt{<paper-id>-<case-id>-<mode>.txt}，例如
+\texttt{attention-A2-dry-run.txt}。
+\end{samepage}
+
+\section{论文来源}
+
+论文下载地址、访问日期和 SHA-256 哈希将在下载完成后填写：
+
+\begin{itemize}
+  \item P1 Attention Is All You Need：\url{https://arxiv.org/abs/1706.03762}，访问日期 2026-07-11，SHA-256：\texttt{\seqsplit{bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697}}；
+  \item P2 Deep Residual Learning for Image Recognition：\url{https://arxiv.org/abs/1512.03385}，访问日期 2026-07-11，SHA-256：\texttt{\seqsplit{1e0651b6810ecba34a3dbc5b5b0209226f889004607c1f203540a48d64e5a93a}}；
+  \item P3 BERT：\url{https://arxiv.org/abs/1810.04805}，访问日期 2026-07-11，SHA-256：\texttt{\seqsplit{5692a5514787a8c6727b4ff3b726a3385798bc68e12138d1d4af83947e2acf6e}}。
+\end{itemize}
+
+\end{document}

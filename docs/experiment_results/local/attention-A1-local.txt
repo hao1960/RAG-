@@ -1,0 +1,22 @@
+问题：What is the main contribution of this paper?
+
+本地抽取式回答：
+主要证据：Provided proper attribution is provided, Google hereby grants permission toreproduce the tables and figures in this paper solely for use in journalistic orscholarly works. Attention Is All You Need Ashish Vaswani∗Google Brainavaswani@google.com Noam Shazeer∗Google Brainnoam@google.com Niki Parmar∗Google Researchnikip@google.com Jakob Uszkoreit∗Google Researchusz@google.com Llion Jones∗Google Researchllion@google.com Aidan N. Gomez∗†University of Torontoaidan@cs.toronto.edu Łukasz Kaiser∗Google Brainlukaszkaiser@google.com Illia Polosukhin∗‡illia.polosukhin@gmail.com Abstract The dominant sequence transduction models are based on complex recurrent orconvolutional neural networks that include an encoder and a decoder. The bestperforming models also connect the encoder and decoder through an attentionmechanism. We propose a new simple network architecture, the Transformer,based solely on at
+
+补充证据 2：∗Equal contribution. Listing order is random. Jakob proposed replacing RNNs with self-attention and startedthe effort to evaluate this idea. Ashish, with Illia, designed and implemented the first Transformer models andhas been crucially involved in every aspect of this work. Noam proposed scaled dot-product attention, multi-headattention and the parameter-free position representation and became the other person involved in nearly everydetail. Niki designed, implemented, tuned and evaluated countless model variants in our original codebase andtensor2tensor. Llion also experimented with novel model variants, was responsible for our initial codebase, andefficient inference and visualizations. Lukasz and Aidan spent countless long days designing various parts of andimplementing tensor2tensor, replacing our earlier codebase, greatly improving results and massively acceleratingour research.†Wo
+
+补充证据 3：5Training This section describes the training regime for our models. 5.1Training Data and Batching We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 millionsentence pairs. Sentences were encoded using byte-pair encoding [3], which has a shared source-target vocabulary of about 37000 tokens. For English-French, we used the significantly larger WMT2014 English-French dataset consisting of 36M sentences and split tokens into a 32000 word-piecevocabulary [38]. Sentence pairs were batched together by approximate sequence length. Each trainingbatch contained a set of sentence pairs containing approximately 25000 source tokens and 25000target tokens. 5.2Hardware and Schedule We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models usingthe hyperparameters described throughout the paper, each training step took about 0.4 seconds. Wetraine
+
+相关图片：fig_004_01（第 4 页）：Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of severalattention layers running in parallel.；fig_003_01（第 3 页）：Figure 1: The Transformer - model architecture.；fig_004_02（第 4 页）：Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of severalattention layers running in parallel.
+
+说明：该回答未调用外部大模型，只对检索结果做抽取和整理。
+
+来源：
+- 第 1 页，attention-is-all-you-need_p1_c0001
+- 第 1, 2 页，attention-is-all-you-need_p1_c0002
+- 第 7 页，attention-is-all-you-need_p7_c0018
+- 第 4 页，fig_004_01
+- 第 3 页，fig_003_01
+- 第 4 页，fig_004_02
+
+confidence：medium

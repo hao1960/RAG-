@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "top_k": 5,
+  "papers": [
+    {
+      "paper_id": "attention",
+      "title": "Attention Is All You Need",
+      "file": "data/papers/acceptance/attention-is-all-you-need.pdf",
+      "cases": [
+        {
+          "case_id": "A1",
+          "question": "What is the main contribution of this paper?",
+          "kind": "text",
+          "should_reject": false,
+          "expected_pages": [1],
+          "expected_evidence": "Abstract or introduction describing the Transformer contribution"
+        },
+        {
+          "case_id": "A2",
+          "question": "What is the overall architecture of the Transformer?",
+          "kind": "text_and_figure",
+          "should_reject": false,
+          "expected_pages": [3],
+          "expected_figures": ["Figure 1"],
+          "expected_evidence": "Architecture text and Figure 1"
+        },
+        {
+          "case_id": "A3",
+          "question": "What does Figure 2 show?",
+          "kind": "figure",
+          "should_reject": false,
+          "expected_pages": [4],
+          "expected_figures": ["Figure 2"],
+          "expected_evidence": "Figure 2 and its caption"
+        },
+        {
+          "case_id": "A4",
+          "question": "What object detection AP does the model achieve on COCO?",
+          "kind": "negative",
+          "should_reject": true,
+          "expected_evidence": "No evidence; the system should reject"
+        }
+      ]
+    },
+    {
+      "paper_id": "resnet",
+      "title": "Deep Residual Learning for Image Recognition",
+      "file": "data/papers/acceptance/deep-residual-learning.pdf",
+      "cases": [
+        {
+          "case_id": "R1",
+          "question": "What is the main contribution of ResNet?",
+          "kind": "text",
+          "should_reject": false,
+          "expected_pages": [1, 2],
+          "expected_evidence": "Abstract or introduction describing residual learning"
+        },
+        {
+          "case_id": "R2",
+          "question": "How does a residual block work?",
+          "kind": "text_and_figure",
+          "should_reject": false,
+          "expected_pages": [2],
+          "expected_figures": ["Figure 2"],
+          "expected_evidence": "Residual mapping explanation and block diagram"
+        },
+        {
+          "case_id": "R3",
+          "question": "According to Table 3, what are the top-1 and top-5 errors of ResNet-152?",
+          "kind": "table",
+          "should_reject": false,
+          "expected_pages": [6],
+          "expected_answer_terms": ["21.43", "5.71"],
+          "expected_evidence": "Table 3, ResNet-152 row"
+        },
+        {
+          "case_id": "R4",
+          "question": "What BLEU score does ResNet obtain on WMT 2014?",
+          "kind": "negative",
+          "should_reject": true,
+          "expected_evidence": "No evidence; the system should reject"
+        }
+      ]
+    },
+    {
+      "paper_id": "bert",
+      "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+      "file": "data/papers/acceptance/bert.pdf",
+      "cases": [
+        {
+          "case_id": "B1",
+          "question": "What is the main contribution of BERT?",
+          "kind": "text",
+          "should_reject": false,
+          "expected_pages": [1],
+          "expected_evidence": "Abstract or introduction describing bidirectional pre-training"
+        },
+        {
+          "case_id": "B2",
+          "question": "What pre-training tasks are used by BERT?",
+          "kind": "text",
+          "should_reject": false,
+          "expected_pages": [3, 4],
+          "expected_answer_terms": ["Masked Language Model", "Next Sentence Prediction"],
+          "expected_evidence": "Masked Language Model and Next Sentence Prediction"
+        },
+        {
+          "case_id": "B3",
+          "question": "What does Figure 1 show about BERT, OpenAI GPT, and ELMo?",
+          "kind": "figure",
+          "should_reject": false,
+          "expected_pages": [3],
+          "expected_figures": ["Figure 1"],
+          "expected_evidence": "Figure 1 and its caption"
+        },
+        {
+          "case_id": "B4",
+          "question": "What object detection AP does BERT achieve on COCO?",
+          "kind": "negative",
+          "should_reject": true,
+          "expected_evidence": "No evidence; the system should reject"
+        }
+      ]
+    }
+  ]
+}

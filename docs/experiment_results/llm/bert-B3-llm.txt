@@ -1,0 +1,7 @@
+答案：根据提供的材料，Figure 1 并未展示 BERT、OpenAI GPT 和 ELMo 的对比。材料中 Figure 1 的图注显示，它展示的是 BERT 的整体预训练和微调流程，而非三者之间的比较。关于三者的架构差异，材料中 Figure 3（第 13 页）进行了说明：BERT 使用双向 Transformer，OpenAI GPT 使用从左到右的 Transformer，ELMo 使用独立训练的从左到右和从右到左 LSTM 的拼接；其中只有 BERT 在所有层中同时基于左右上下文进行表示。
+
+来源：
+- 第 3 页：Figure 1 图注：“Figure 1: Overall pre-training and ﬁne-tuning procedures for BERT. Apart from output layers, the same architectures are used in both pre-training and ﬁne-tuning.”
+- 第 13 页：Figure 3 图注：“Figure 3: Differences in pre-training model architectures. BERT uses a bidirectional Transformer. OpenAI GPT uses a left-to-right Transformer. ELMo uses the concatenation of independently trained left-to-right and right-to-left LSTMs to generate features for downstream tasks. Among the three, only BERT representations are jointly conditioned on both left and right context in all layers.”
+
+confidence：high

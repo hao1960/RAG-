@@ -1,0 +1,17 @@
+问题：What is the main contribution of ResNet?
+
+本地抽取式回答：
+主要证据：Deeper Bottleneck Architectures. Next we describe ourdeeper nets for ImageNet. Because of concerns on the train-ing time that we can afford, we modify the building blockas a bottleneck design4. For each residual function F, weuse a stack of 3 layers instead of 2 (Fig. 5). The three layersare 1×1, 3×3, and 1×1 convolutions, where the 1×1 layersare responsible for reducing and then increasing (restoring)dimensions, leaving the 3×3 layer a bottleneck with smallerinput/output dimensions. Fig. 5 shows an example, whereboth designs have similar time complexity.The parameter-free identity shortcuts are particularly im-portant for the bottleneck architectures. If the identity short-cut in Fig. 5 (right) is replaced with projection, one canshow that the time complexity and model size are doubled,as the shortcut is connected to the two high-dimensionalends. So identity shortcuts lead to more efﬁci
+
+补充证据 2：4Deeper non-bottleneck ResNets (e.g., Fig. 5 left) also gain accuracyfrom increased depth (as shown on CIFAR-10), but are not as economicalas the bottleneck ResNets. So the usage of bottleneck designs is mainly dueto practical considerations. We further note that the degradation problemof plain nets is also witnessed for the bottleneck designs. 6 34-layer net with this 3-layer bottleneck block, resulting ina 50-layer ResNet (Table 1). We use option B for increasingdimensions. This model has 3.8 billion FLOPs.101-layer and 152-layer ResNets: We construct 101-layer and 152-layer ResNets by using more 3-layer blocks(Table 1). Remarkably, although the depth is signiﬁcantlyincreased, the 152-layer ResNet (11.3 billion FLOPs) stillhas lower complexity than VGG-16/19 nets (15.3/19.6 bil-lion FLOPs).The 50/101/152-layer ResNets are more accurate thanthe 34-layer ones by considerable margins (Tab
+
+补充证据 3：reducing of the training error3. The reason for such opti-mization difﬁculties will be studied in the future. Residual Networks. Next we evaluate 18-layer and 34-layer residual nets (ResNets). The baseline architecturesare the same as the above plain nets, expect that a shortcutconnection is added to each pair of 3×3 ﬁlters as in Fig. 3(right). In the ﬁrst comparison (Table 2 and Fig. 4 right),we use identity mapping for all shortcuts and zero-paddingfor increasing dimensions (option A). So they have no extraparameter compared to the plain counterparts.We have three major observations from Table 2 andFig. 4. First, the situation is reversed with residual learn-ing – the 34-layer ResNet is better than the 18-layer ResNet(by 2.8%). More importantly, the 34-layer ResNet exhibitsconsiderably lower training error and is generalizable to thevalidation data. This indicates that the degradation
+
+说明：该回答未调用外部大模型，只对检索结果做抽取和整理。
+
+来源：
+- 第 6 页，deep-residual-learning_p6_c0026
+- 第 6, 7 页，deep-residual-learning_p6_c0027
+- 第 5, 6 页，deep-residual-learning_p5_c0022
+
+confidence：medium

@@ -1,0 +1,17 @@
+Web Demo HTTP smoke test
+Date: 2026-07-11
+
+HomeStatus: 200
+HomeContainsExpectedTitle: true
+DocumentsStatus: 200
+DocumentCount: 3
+DryRunStatus: 200
+DryRunContainsTextContext: true
+InvalidUploadStatus: 400
+InvalidUploadResponse: 上传内容不是有效的 PDF 格式
+RestartDocumentsStatus: 200
+RestartDocumentCount: 3
+
+Notes:
+- The request body used explicit UTF-8 encoding because the project path contains Chinese characters.
+- Browser layout, Console state, upload progress, local mode, LLM mode, and screenshots require manual browser verification.

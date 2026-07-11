@@ -1,0 +1,22 @@
+问题：What is the main contribution of BERT?
+
+本地抽取式回答：
+主要证据：Results are presented in Table 7. BERTLARGEperforms competitively with state-of-the-art meth-ods. The best performing method concatenates thetoken representations from the top four hidden lay-ers of the pre-trained Transformer, which is only0.3 F1 behind ﬁne-tuning the entire model. Thisdemonstrates that BERT is effective for both ﬁne-tuning and feature-based approaches. 6Conclusion Recent empirical improvements due to transferlearning with language models have demonstratedthat rich, unsupervised pre-training is an integralpart of many language understanding systems. Inparticular, these results enable even low-resourcetasks to beneﬁt from deep unidirectional architec-tures. Our major contribution is further general-izing these ﬁndings to deep bidirectional architec-tures, allowing the same pre-trained model to suc-cessfully tackle a broad set of NLP tasks. References Alan Akbik, Duncan B
+
+补充证据 2：BERT: Pre-training of Deep Bidirectional Transformers forLanguage Understanding Jacob DevlinMing-Wei ChangKenton LeeKristina ToutanovaGoogle AI Language{jacobdevlin,mingweichang,kentonl,kristout}@google.com Abstract We introduce a new language representa-tion model called BERT, which stands forBidirectional Encoder Representations fromTransformers. Unlike recent language repre-sentation models (Peters et al., 2018a; Rad-ford et al., 2018), BERT is designed to pre-train deep bidirectional representations fromunlabeled text by jointly conditioning on bothleft and right context in all layers. As a re-sult, the pre-trained BERT model can be ﬁne-tuned with just one additional output layerto create state-of-the-art models for a widerange of tasks, such as question answering andlanguage inference, without substantial task-speciﬁc architecture modiﬁcations. BERT is conceptually simple and empiri
+
+补充证据 3：The analogous formula is used for the end of theanswer span. The score of a candidate span fromposition i to position j is deﬁned as S·Ti + E·Tj,and the maximum scoring span where j ≥i isused as a prediction. The training objective is thesum of the log-likelihoods of the correct start andend positions. We ﬁne-tune for 3 epochs with alearning rate of 5e-5 and a batch size of 32.Table 2 shows top leaderboard entries as wellas results from top published systems (Seo et al.,2017; Clark and Gardner, 2018; Peters et al.,2018a; Hu et al., 2018). The top results from theSQuAD leaderboard do not have up-to-date publicsystem descriptions available,11 and are allowed touse any public data when training their systems.We therefore use modest data augmentation inour system by ﬁrst ﬁne-tuning on TriviaQA (Joshiet al., 2017) befor ﬁne-tuning on SQuAD.Our best performing system outperforms the topleaderb
+
+相关图片：fig_015_14（第 15 页）：Figure 4: Illustrations of Fine-tuning BERT on Different Tasks.；fig_003_13（第 3 页）：Figure 1: Overall pre-training and ﬁne-tuning procedures for BERT. Apart from output layers, the same architec-tures are used in both pre-training and ﬁne-tuning. The same pre-trained model parameters are used to initializemodels for different down-stream tasks. During ﬁne-tuning, all parameters are ﬁne-tuned. [CLS] is a specialsymbol added in front of every input example, and [SEP] is a special separator token (e.g. separating ques-tions/answers).；fig_015_20（第 15 页）：Figure 4: Illustrations of Fine-tuning BERT on Different Tasks.
+
+说明：该回答未调用外部大模型，只对检索结果做抽取和整理。
+
+来源：
+- 第 9, 10 页，bert_p9_c0033
+- 第 1 页，bert_p1_c0001
+- 第 6, 7 页，bert_p6_c0021
+- 第 15 页，fig_015_14
+- 第 3 页，fig_003_13
+- 第 15 页，fig_015_20
+
+confidence：medium

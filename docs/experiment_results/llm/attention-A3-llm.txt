@@ -1,0 +1,6 @@
+答案：Figure 2 展示了两种注意力机制的结构：左侧是缩放点积注意力（Scaled Dot-Product Attention），右侧是多头注意力（Multi-Head Attention），后者由多个并行运行的注意力层组成。
+
+来源：
+- 第 4 页：图注“Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of several attention layers running in parallel.”（图片 1 和图片 3）
+
+confidence：high

@@ -1,0 +1,8 @@
+答案：BERT 使用了两种预训练任务：掩码语言模型（Masked Language Model, MLM）和下一句预测（Next Sentence Prediction, NSP）。
+
+来源：
+- 第 1 页：BERT 通过使用“掩码语言模型”（MLM）预训练目标来缓解单向性约束，该目标受 Cloze 任务启发，随机遮蔽输入中的部分 token，目标是预测被遮蔽 token 的原始词汇 ID。
+- 第 4 页：为了训练理解句子关系的模型，BERT 预训练了一个二值化的下一句预测任务（NSP），其中 50% 的时间 B 是 A 的实际下一句（标记为 IsNext），50% 的时间是来自语料库的随机句子（标记为 NotNext）。
+- 第 14 页：消融实验表明，大部分改进实际上来自这两个预训练任务以及它们所实现的双向性。
+
+confidence：high

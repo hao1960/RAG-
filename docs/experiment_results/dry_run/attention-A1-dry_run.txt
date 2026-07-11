@@ -1,0 +1,372 @@
+【文本 1 | 第 1 页 | attention-is-all-you-need_p1_c0001】
+Provided proper attribution is provided, Google hereby grants permission toreproduce the tables and figures in this paper solely for use in journalistic orscholarly works.
+Attention Is All You Need
+Ashish Vaswani∗Google Brainavaswani@google.com
+Noam Shazeer∗Google Brainnoam@google.com
+Niki Parmar∗Google Researchnikip@google.com
+Jakob Uszkoreit∗Google Researchusz@google.com
+Llion Jones∗Google Researchllion@google.com
+Aidan N. Gomez∗†University of Torontoaidan@cs.toronto.edu
+Łukasz Kaiser∗Google Brainlukaszkaiser@google.com
+Illia Polosukhin∗‡illia.polosukhin@gmail.com
+Abstract
+The dominant sequence transduction models are based on complex recurrent orconvolutional neural networks that include an encoder and a decoder. The bestperforming models also connect the encoder and decoder through an attentionmechanism. We propose a new simple network architecture, the Transformer,based solely on attention mechanisms, dispensing with recurrence and convolutionsentirely. Experiments on two machine translation tasks show these models tobe superior in quality while being more parallelizable and requiring significantlyless time to train. Our model achieves 28.4 BLEU on the WMT 2014 English-to-German translation task, improving over the existing best results, includingensembles, by over 2 BLEU. On the WMT 2014 English-to-French translation task,our model establishes a new single-model state-of-the-art BLEU score of 41.8 aftertraining for 3.5 days on eight GPUs, a small fraction of the training costs of thebest models from the literature. We show that the Transformer generalizes well toother tasks by applying it successfully to English constituency parsing both withlarge and limited training data.
+
+【文本 2 | 第 1, 2 页 | attention-is-all-you-need_p1_c0002】
+∗Equal contribution. Listing order is random. Jakob proposed replacing RNNs with self-attention and startedthe effort to evaluate this idea. Ashish, with Illia, designed and implemented the first Transformer models andhas been crucially involved in every aspect of this work. Noam proposed scaled dot-product attention, multi-headattention and the parameter-free position representation and became the other person involved in nearly everydetail. Niki designed, implemented, tuned and evaluated countless model variants in our original codebase andtensor2tensor. Llion also experimented with novel model variants, was responsible for our initial codebase, andefficient inference and visualizations. Lukasz and Aidan spent countless long days designing various parts of andimplementing tensor2tensor, replacing our earlier codebase, greatly improving results and massively acceleratingour research.†Work performed while at Google Brain.‡Work performed while at Google Research.
+31st Conference on Neural Information Processing Systems (NIPS 2017), Long Beach, CA, USA.
+arXiv:1706.03762v7  [cs.CL]  2 Aug 2023
+1Introduction
+Recurrent neural networks, long short-term memory [13] and gated recurrent [7] neural networksin particular, have been firmly established as state of the art approaches in sequence modeling andtransduction problems such as language modeling and machine translation [35, 2, 5]. Numerousefforts have since continued to push the boundaries of recurrent language models and encoder-decoderarchitectures [38, 24, 15].
+
+【文本 3 | 第 14, 15 页 | attention-is-all-you-need_p14_c0033】
+The
+Law
+will
+never
+be
+perfect
+,
+but
+its
+application
+should
+be
+just
+-
+this
+is
+what
+we
+are
+missing
+,
+in
+my
+opinion
+.
+<EOS>
+<pad>
+Figure 4: Two attention heads, also in layer 5 of 6, apparently involved in anaphora resolution. Top:Full attentions for head 5. Bottom: Isolated attentions from just the word ‘its’ for attention heads 5and 6. Note that the attentions are very sharp for this word.
+14
+Input-Input Layer5
+The
+Law
+will
+never
+be
+perfect
+,
+but
+its
+application
+should
+be
+just
+-
+this
+is
+what
+we
+are
+missing
+,
+in
+my
+opinion
+.
+<EOS>
+<pad>
+The
+Law
+will
+never
+be
+perfect
+,
+but
+its
+application
+should
+be
+just
+-
+this
+is
+what
+we
+are
+missing
+,
+in
+my
+opinion
+.
+<EOS>
+<pad>
+Input-Input Layer5
+The
+Law
+will
+never
+be
+perfect
+,
+but
+its
+application
+should
+be
+just
+-
+this
+is
+what
+we
+are
+missing
+,
+in
+my
+opinion
+.
+<EOS>
+<pad>
+The
+Law
+will
+never
+be
+perfect
+,
+but
+its
+application
+should
+be
+just
+-
+this
+is
+what
+we
+are
+missing
+,
+in
+my
+opinion
+.
+<EOS>
+<pad>
+Figure 5: Many of the attention heads exhibit behaviour that seems related to the structure of thesentence. We give two such examples above, from two different heads from the encoder self-attentionat layer 5 of 6. The heads clearly learned to perform different tasks.
+15
+
+【文本 4 | 第 7 页 | attention-is-all-you-need_p7_c0018】
+5Training
+This section describes the training regime for our models.
+5.1Training Data and Batching
+We trained on the standard WMT 2014 English-German dataset consisting of about 4.5 millionsentence pairs. Sentences were encoded using byte-pair encoding [3], which has a shared source-target vocabulary of about 37000 tokens. For English-French, we used the significantly larger WMT2014 English-French dataset consisting of 36M sentences and split tokens into a 32000 word-piecevocabulary [38]. Sentence pairs were batched together by approximate sequence length. Each trainingbatch contained a set of sentence pairs containing approximately 25000 source tokens and 25000target tokens.
+5.2Hardware and Schedule
+We trained our models on one machine with 8 NVIDIA P100 GPUs. For our base models usingthe hyperparameters described throughout the paper, each training step took about 0.4 seconds. Wetrained the base models for a total of 100,000 steps or 12 hours. For our big models,(described on thebottom line of table 3), step time was 1.0 seconds. The big models were trained for 300,000 steps(3.5 days).
+5.3Optimizer
+We used the Adam optimizer [20] with β1 = 0.9, β2 = 0.98 and ϵ = 10−9. We varied the learningrate over the course of training, according to the formula:
+lrate = d−0.5model · min(step_num−0.5, step_num · warmup_steps−1.5)(3)
+
+【文本 5 | 第 12, 13, 14, 15 页 | attention-is-all-you-need_p12_c0032】
+12
+Attention VisualizationsInput-Input Layer5
+It
+is
+in
+this
+spirit
+that
+a
+majority
+of
+American
+governments
+have
+passed
+new
+laws
+since
+2009
+making
+the
+registration
+or
+voting
+process
+more
+difficult
+.
+<EOS>
+<pad>
+<pad>
+<pad>
+<pad>
+<pad>
+<pad>
+It
+is
+in
+this
+spirit
+that
+a
+majority
+of
+American
+governments
+have
+passed
+new
+laws
+since
+2009
+making
+the
+registration
+or
+voting
+process
+more
+difficult
+.
+<EOS>
+<pad>
+<pad>
+<pad>
+<pad>
+<pad>
+<pad>
+Figure 3: An example of the attention mechanism following long-distance dependencies in theencoder self-attention in layer 5 of 6. Many of the attention heads attend to a distant dependency ofthe verb ‘making’, completing the phrase ‘making...more difficult’. Attentions here shown only forthe word ‘making’. Different colors represent different heads. Best viewed in color.
+13
+Input-Input Layer5
+The
+Law
+will
+never
+be
+perfect
+,
+but
+its
+application
+should
+be
+just
+-
+this
+is
+what
+we
+are
+missing
+,
+in
+my
+opinion
+.
+<EOS>
+<pad>
+The
+Law
+will
+never
+be
+perfect
+,
+but
+its
+application
+should
+be
+just
+-
+this
+is
+what
+we
+are
+missing
+,
+in
+my
+opinion
+.
+<EOS>
+<pad>
+Input-Input Layer5
+The
+Law
+will
+never
+be
+perfect
+,
+but
+its
+application
+should
+be
+just
+-
+this
+is
+what
+we
+are
+missing
+,
+in
+my
+opinion
+.
+<EOS>
+<pad>
+The
+Law
+will
+never
+be
+perfect
+,
+but
+its
+application
+should
+be
+just
+-
+this
+is
+what
+we
+are
+missing
+,
+in
+my
+opinion
+.
+<EOS>
+<pad>
+Figure 4: Two attention heads, also in layer 5 of 6, apparently involved in anaphora resolution. Top:Full attentions for head 5. Bottom: Isolated attentions from just the word ‘its’ for attention heads 5and 6. Note that the attentions are very sharp for this word.
+14
+Input-Input Layer5
+The
+
+【图片 1 | 第 4 页 | fig_004_01】
+图注：Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of severalattention layers running in parallel.
+图片路径：E:\多模态应用\projects\RAG问答系统\data\processed\attention-is-all-you-need\figures\fig_004_01.png
+
+【图片 2 | 第 3 页 | fig_003_01】
+图注：Figure 1: The Transformer - model architecture.
+图片路径：E:\多模态应用\projects\RAG问答系统\data\processed\attention-is-all-you-need\figures\fig_003_01.png
+
+【图片 3 | 第 4 页 | fig_004_02】
+图注：Figure 2: (left) Scaled Dot-Product Attention. (right) Multi-Head Attention consists of severalattention layers running in parallel.
+图片路径：E:\多模态应用\projects\RAG问答系统\data\processed\attention-is-all-you-need\figures\fig_004_02.png

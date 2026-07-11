@@ -1,0 +1,22 @@
+问题：What does Figure 1 show about BERT, OpenAI GPT, and ELMo?
+
+本地抽取式回答：
+主要证据：BERT (Ours) TrmTrmTrm TrmTrmTrm ... ... TrmTrmTrm TrmTrmTrm ... ... OpenAI GPT Lstm ELMo LstmLstm LstmLstmLstm LstmLstmLstm LstmLstmLstm T1T2 TN... ... ... ... ... E1E2 EN... T1T2TN... E1E2 EN... T1T2 TN... E1E2 EN... Figure 3: Differences in pre-training model architectures. BERT uses a bidirectional Transformer. OpenAI GPTuses a left-to-right Transformer. ELMo uses the concatenation of independently trained left-to-right and right-to-left LSTMs to generate features for downstream tasks. Among the three, only BERT representations are jointlyconditioned on both left and right context in all layers. In addition to the architecture differences, BERT andOpenAI GPT are ﬁne-tuning approaches, while ELMo is a feature-based approach. to converge. In Section C.1 we demonstrate thatMLM does converge marginally slower than a left-to-right model (which predicts every token), butthe empirical improv
+
+补充证据 2：• Batch size: 16, 32 13https://cloudplatform.googleblog.com/2018/06/Cloud-TPU-now-offers-preemptible-pricing-and-global-availability.html • Learning rate (Adam): 5e-5, 3e-5, 2e-5• Number of epochs: 2, 3, 4 We also observed that large data sets (e.g.,100k+ labeled training examples) were far lesssensitive to hyperparameter choice than small datasets. Fine-tuning is typically very fast, so it is rea-sonable to simply run an exhaustive search overthe above parameters and choose the model thatperforms best on the development set. A.4Comparison of BERT, ELMo ,andOpenAI GPT Here we studies the differences in recent popularrepresentation learning models including ELMo,OpenAI GPT and BERT. The comparisons be-tween the model architectures are shown visuallyin Figure 3. Note that in addition to the architec-ture differences, BERT and OpenAI GPT are ﬁne-tuning approaches, while ELMo is a feature-ba
+
+补充证据 3：7For example, the BERT SQuAD model can be trained inaround 30 minutes on a single Cloud TPU to achieve a DevF1 score of 91.0%.8See (10) in https://gluebenchmark.com/faq. SystemMNLI-(m/mm)QQPQNLISST-2CoLASTS-BMRPCRTEAverage392k363k108k67k8.5k5.7k3.5k2.5k- Pre-OpenAI SOTA80.6/80.166.182.393.235.081.086.061.774.0BiLSTM+ELMo+Attn76.4/76.164.879.890.436.073.384.956.871.0OpenAI GPT82.1/81.470.387.491.345.480.082.356.075.1 BERTBASE84.6/83.471.290.593.552.185.888.966.479.6BERTLARGE86.7/85.972.192.794.960.586.589.370.182.1 Table 1: GLUE Test results, scored by the evaluation server (https://gluebenchmark.com/leaderboard).The number below each task denotes the number of training examples. The “Average” column is slightly differentthan the ofﬁcial GLUE score, since we exclude the problematic WNLI set.8 BERT and OpenAI GPT are single-model, single task. F1 scores are reported for QQP and MRPC, Spear
+
+相关图片：fig_003_13（第 3 页）：Figure 1: Overall pre-training and ﬁne-tuning procedures for BERT. Apart from output layers, the same architec-tures are used in both pre-training and ﬁne-tuning. The same pre-trained model parameters are used to initializemodels for different down-stream tasks. During ﬁne-tuning, all parameters are ﬁne-tuned. [CLS] is a specialsymbol added in front of every input example, and [SEP] is a special separator token (e.g. separating ques-tions/answers).；fig_015_14（第 15 页）：Figure 4: Illustrations of Fine-tuning BERT on Different Tasks.；fig_015_02（第 15 页）：Figure 4: Illustrations of Fine-tuning BERT on Different Tasks.
+
+说明：该回答未调用外部大模型，只对检索结果做抽取和整理。
+
+来源：
+- 第 13 页，bert_p13_c0043
+- 第 13, 14 页，bert_p13_c0046
+- 第 5, 6 页，bert_p5_c0018
+- 第 3 页，fig_003_13
+- 第 15 页，fig_015_14
+- 第 15 页，fig_015_02
+
+confidence：medium

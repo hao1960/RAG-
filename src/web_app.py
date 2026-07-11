@@ -487,13 +487,15 @@ HTML_PAGE = r"""<!doctype html>
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || '上传失败');
         setStatus(uploadStatus, `索引完成：${data.doc_id}`, 'ok');
-        docMeta.innerHTML =
+        const buildMetrics =
           metric('页数', data.page_count) +
           metric('文本块', data.text_block_count) +
           metric('图片', data.figure_count) +
           metric('表格/公式', `${data.table_count}/${data.formula_count}`);
         await refreshDocs();
         docSelect.value = data.index_dir;
+        // refreshDocs 会显示索引总数；上传完成后恢复本次文档的详细构建统计。
+        docMeta.innerHTML = buildMetrics;
       } catch (err) {
         setStatus(uploadStatus, err.message, 'err');
       } finally {
@@ -594,6 +596,10 @@ class RAGRequestHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         if parsed.path == "/":
             self._send_text(HTML_PAGE)
+            return
+        if parsed.path == "/favicon.ico":
+            # 浏览器会自动请求站点图标；当前 Demo 没有图标资源，返回空响应避免无意义的 404。
+            self._send_bytes(b"", status=HTTPStatus.NO_CONTENT, content_type="image/x-icon")
             return
         if parsed.path == "/api/documents":
             self._send_json({"documents": _document_options()})

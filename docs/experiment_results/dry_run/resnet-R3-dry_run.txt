@@ -1,0 +1,68 @@
+【文本 1 | 第 5, 6 页 | deep-residual-learning_p5_c0023】
+5
+modeltop-1 err.top-5 err.
+VGG-16 [41]28.079.33
+GoogLeNet [44]-9.15
+PReLU-net [13]24.277.38
+plain-3428.5410.02
+ResNet-34 A25.037.76
+ResNet-34 B24.527.46
+ResNet-34 C24.197.40
+ResNet-5022.856.71
+ResNet-10121.756.05
+ResNet-15221.435.71
+Table 3. Error rates (%, 10-crop testing) on ImageNet validation.VGG-16 is based on our test. ResNet-50/101/152 are of option Bthat only uses projections for increasing dimensions.
+methodtop-1 err.top-5 err.
+VGG [41] (ILSVRC’14)-8.43†
+GoogLeNet [44] (ILSVRC’14)-7.89
+VGG [41] (v5)24.47.1PReLU-net [13]21.595.71BN-inception [16]21.995.81
+ResNet-34 B21.845.71ResNet-34 C21.535.60ResNet-5020.745.25ResNet-10119.874.60ResNet-15219.384.49
+Table 4. Error rates (%) of single-model results on the ImageNetvalidation set (except † reported on the test set).
+methodtop-5 err. (test)
+VGG [41] (ILSVRC’14)7.32GoogLeNet [44] (ILSVRC’14)6.66
+VGG [41] (v5)6.8PReLU-net [13]4.94BN-inception [16]4.82
+ResNet (ILSVRC’15)3.57
+Table 5. Error rates (%) of ensembles. The top-5 error is on thetest set of ImageNet and reported by the test server.
+
+【文本 2 | 第 7 页 | deep-residual-learning_p7_c0028】
+Comparisons with State-of-the-art Methods. In Table 4we compare with the previous best single-model results.Our baseline 34-layer ResNets have achieved very compet-itive accuracy. Our 152-layer ResNet has a single-modeltop-5 validation error of 4.49%. This single-model resultoutperforms all previous ensemble results (Table 5). Wecombine six models of different depth to form an ensemble(only with two 152-layer ones at the time of submitting).This leads to 3.57% top-5 error on the test set (Table 5).This entry won the 1st place in ILSVRC 2015.
+4.2. CIFAR-10 and Analysis
+We conducted more studies on the CIFAR-10 dataset[20], which consists of 50k training images and 10k test-ing images in 10 classes. We present experiments trainedon the training set and evaluated on the test set. Our focusis on the behaviors of extremely deep networks, but not onpushing the state-of-the-art results, so we intentionally usesimple architectures as follows.The plain/residual architectures follow the form in Fig. 3
+
+【文本 3 | 第 6 页 | deep-residual-learning_p6_c0024】
+methodtop-5 err. (test)
+VGG [41] (ILSVRC’14)7.32GoogLeNet [44] (ILSVRC’14)6.66
+VGG [41] (v5)6.8PReLU-net [13]4.94BN-inception [16]4.82
+ResNet (ILSVRC’15)3.57
+Table 5. Error rates (%) of ensembles. The top-5 error is on thetest set of ImageNet and reported by the test server.
+ResNet reduces the top-1 error by 3.5% (Table 2), resultingfrom the successfully reduced training error (Fig. 4 right vs.left). This comparison veriﬁes the effectiveness of residuallearning on extremely deep systems.Last, we also note that the 18-layer plain/residual netsare comparably accurate (Table 2), but the 18-layer ResNetconverges faster (Fig. 4 right vs. left). When the net is “notoverly deep” (18 layers here), the current SGD solver is stillable to ﬁnd good solutions to the plain net. In this case, theResNet eases the optimization by providing faster conver-gence at the early stage.
+Identity vs. Projection Shortcuts. We have shown that
+3x3, 64
+1x1, 64
+relu
+1x1, 256
+relu
+relu
+3x3, 64
+3x3, 64
+relu
+relu
+64-d256-d
+Figure 5. A deeper residual function F for ImageNet. Left: abuilding block (on 56×56 feature maps) as in Fig. 3 for ResNet-34. Right: a “bottleneck” building block for ResNet-50/101/152.
+
+【文本 4 | 第 5, 6 页 | deep-residual-learning_p5_c0022】
+reducing of the training error3. The reason for such opti-mization difﬁculties will be studied in the future.
+Residual Networks. Next we evaluate 18-layer and 34-layer residual nets (ResNets). The baseline architecturesare the same as the above plain nets, expect that a shortcutconnection is added to each pair of 3×3 ﬁlters as in Fig. 3(right). In the ﬁrst comparison (Table 2 and Fig. 4 right),we use identity mapping for all shortcuts and zero-paddingfor increasing dimensions (option A). So they have no extraparameter compared to the plain counterparts.We have three major observations from Table 2 andFig. 4. First, the situation is reversed with residual learn-ing – the 34-layer ResNet is better than the 18-layer ResNet(by 2.8%). More importantly, the 34-layer ResNet exhibitsconsiderably lower training error and is generalizable to thevalidation data. This indicates that the degradation problemis well addressed in this setting and we manage to obtainaccuracy gains from increased depth.Second, compared to its plain counterpart, the 34-layer
+3We have experimented with more training iterations (3×) and still ob-served the degradation problem, suggesting that this problem cannot befeasibly addressed by simply using more iterations.
+5
+modeltop-1 err.top-5 err.
+VGG-16 [41]28.079.33
+GoogLeNet [44]-9.15
+PReLU-net [13]24.277.38
+plain-3428.5410.02
+ResNet-34 A25.037.76
+ResNet-34 B24.527.46
+ResNet-34 C24.197.40
+
+【文本 5 | 第 12 页 | deep-residual-learning_p12_c0053】
+ports a center-crop error of 33.1% (Table 13) using groundtruth classes. Under the same setting, our RPN method us-ing ResNet-101 net signiﬁcantly reduces the center-crop er-ror to 13.3%. This comparison demonstrates the excellentperformance of our framework. With dense (fully convolu-tional) and multi-scale testing, our ResNet-101 has an errorof 11.7% using ground truth classes. Using ResNet-101 forpredicting classes (4.6% top-5 classiﬁcation error, Table 4),the top-5 localization error is 14.4%.The above results are only based on the proposal network(RPN) in Faster R-CNN [32]. One may use the detectionnetwork (Fast R-CNN [7]) in Faster R-CNN to improve theresults. But we notice that on this dataset, one image usuallycontains a single dominate object, and the proposal regionshighly overlap with each other and thus have very similarRoI-pooled features. As a result, the image-centric trainingof Fast R-CNN [7] generates samples of small variations,which may not be desired for stochastic training. Motivatedby this, in our current experiment we use the original R-CNN [8] that is RoI-centric, in place of Fast R-CNN.Our R-CNN implementation is as follows. We apply theper-class RPN trained as above on the training images topredict bounding boxes for the ground truth class. Thesepredicted boxes play a role of class-dependent proposals.For each training image, the highest scored 200 proposalsare extracted as training samples to train an R-CNN classi-ﬁer. The image region is cropped from a proposal, warpedto 224×224 pixels, and fed into the classiﬁcation networkas in R-CNN [8]. The outputs of this network consist of twosibling fc layers for cls and reg, also in a per-class form.This R-CNN network is ﬁne-tuned on the training set us-ing a mini-batch size of 256 in the RoI-centric fashion. Fortesting, the RPN generates the highest scored 200 proposalsfor each predicted class, and the R-CNN network is used toupdate these proposals’ scores and box positions.This method reduces the top-5 localization error to10.6% (Table 13). This is our single-model result on thevalidation set. Using an ensemble of networks for both clas-siﬁcation and localization, we achieve a top-5 localizationerror of 9.0% on the test set. This number signiﬁcantly out-performs the ILSVRC 14 results (Table 14), showing a 64%relative reduction of error. This result won the 1st place inthe ImageNet localization task in ILSVRC 2015.

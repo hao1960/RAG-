@@ -1,0 +1,17 @@
+问题：According to Table 3, what are the top-1 and top-5 errors of ResNet-152?
+
+本地抽取式回答：
+主要证据：5 modeltop-1 err.top-5 err. VGG-16 [41]28.079.33 GoogLeNet [44]-9.15 PReLU-net [13]24.277.38 plain-3428.5410.02 ResNet-34 A25.037.76 ResNet-34 B24.527.46 ResNet-34 C24.197.40 ResNet-5022.856.71 ResNet-10121.756.05 ResNet-15221.435.71 Table 3. Error rates (%, 10-crop testing) on ImageNet validation.VGG-16 is based on our test. ResNet-50/101/152 are of option Bthat only uses projections for increasing dimensions. methodtop-1 err.top-5 err. VGG [41] (ILSVRC’14)-8.43† GoogLeNet [44] (ILSVRC’14)-7.89 VGG [41] (v5)24.47.1PReLU-net [13]21.595.71BN-inception [16]21.995.81 ResNet-34 B21.845.71ResNet-34 C21.535.60ResNet-5020.745.25ResNet-10119.874.60ResNet-15219.384.49 Table 4. Error rates (%) of single-model results on the ImageNetvalidation set (except † reported on the test set). methodtop-5 err. (test) VGG [41] (ILSVRC’14)7.32GoogLeNet [44] (ILSVRC’14)6.66 VGG [41] (v5)6.8PReLU-net [13]4.94BN-
+
+补充证据 2：methodtop-5 err. (test) VGG [41] (ILSVRC’14)7.32GoogLeNet [44] (ILSVRC’14)6.66 VGG [41] (v5)6.8PReLU-net [13]4.94BN-inception [16]4.82 ResNet (ILSVRC’15)3.57 Table 5. Error rates (%) of ensembles. The top-5 error is on thetest set of ImageNet and reported by the test server. ResNet reduces the top-1 error by 3.5% (Table 2), resultingfrom the successfully reduced training error (Fig. 4 right vs.left). This comparison veriﬁes the effectiveness of residuallearning on extremely deep systems.Last, we also note that the 18-layer plain/residual netsare comparably accurate (Table 2), but the 18-layer ResNetconverges faster (Fig. 4 right vs. left). When the net is “notoverly deep” (18 layers here), the current SGD solver is stillable to ﬁnd good solutions to the plain net. In this case, theResNet eases the optimization by providing faster conver-gence at the early stage. Identity vs. Projection S
+
+补充证据 3：Comparisons with State-of-the-art Methods. In Table 4we compare with the previous best single-model results.Our baseline 34-layer ResNets have achieved very compet-itive accuracy. Our 152-layer ResNet has a single-modeltop-5 validation error of 4.49%. This single-model resultoutperforms all previous ensemble results (Table 5). Wecombine six models of different depth to form an ensemble(only with two 152-layer ones at the time of submitting).This leads to 3.57% top-5 error on the test set (Table 5).This entry won the 1st place in ILSVRC 2015. 4.2. CIFAR-10 and Analysis We conducted more studies on the CIFAR-10 dataset[20], which consists of 50k training images and 10k test-ing images in 10 classes. We present experiments trainedon the training set and evaluated on the test set. Our focusis on the behaviors of extremely deep networks, but not onpushing the state-of-the-art results, so we i
+
+说明：该回答未调用外部大模型，只对检索结果做抽取和整理。
+
+来源：
+- 第 5, 6 页，deep-residual-learning_p5_c0023
+- 第 6 页，deep-residual-learning_p6_c0024
+- 第 7 页，deep-residual-learning_p7_c0028
+
+confidence：medium

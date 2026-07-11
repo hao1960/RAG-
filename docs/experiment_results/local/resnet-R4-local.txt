@@ -1,0 +1,17 @@
+问题：What BLEU score does ResNet obtain on WMT 2014?
+
+本地抽取式回答：
+主要证据：8 images (i.e., 1 per GPU) and the Fast R-CNN step has amini-batch size of 16 images. The RPN step and Fast R-CNN step are both trained for 240k iterations with a learn-ing rate of 0.001 and then for 80k iterations with 0.0001.Table 8 shows the results on the MS COCO validationset. ResNet-101 has a 6% increase of mAP@[.5, .95] overVGG-16, which is a 28% relative improvement, solely con-tributed by the features learned by the better network. Re-markably, the mAP@[.5, .95]’s absolute increase (6.0%) isnearly as big as mAP@.5’s (6.9%). This suggests that adeeper network can improve both recognition and localiza-tion. B. Object Detection Improvements For completeness, we report the improvements made forthe competitions. These improvements are based on deepfeatures and thus should beneﬁt from residual learning. MS COCOBox reﬁnement. Our box reﬁnement partially follows the it-erative localizat
+
+补充证据 2：3.4. Implementation Our implementation for ImageNet follows the practicein [21, 41]. The image is resized with its shorter side ran-domly sampled in [256, 480] for scale augmentation [41].A 224×224 crop is randomly sampled from an image or itshorizontal ﬂip, with the per-pixel mean subtracted [21]. Thestandard color augmentation in [21] is used. We adopt batchnormalization (BN) [16] right after each convolution andbefore activation, following [16]. We initialize the weightsas in [13] and train all plain/residual nets from scratch. Weuse SGD with a mini-batch size of 256. The learning ratestarts from 0.1 and is divided by 10 when the error plateaus,and the models are trained for up to 60 × 104 iterations. Weuse a weight decay of 0.0001 and a momentum of 0.9. Wedo not use dropout [14], following the practice in [16].In testing, for comparison studies we adopt the standard10-crop testing [2
+
+补充证据 3：Identity vs. Projection Shortcuts. We have shown that 3x3, 64 1x1, 64 relu 1x1, 256 relu relu 3x3, 64 3x3, 64 relu relu 64-d256-d Figure 5. A deeper residual function F for ImageNet. Left: abuilding block (on 56×56 feature maps) as in Fig. 3 for ResNet-34. Right: a “bottleneck” building block for ResNet-50/101/152. parameter-free, identity shortcuts help with training. Nextwe investigate projection shortcuts (Eqn.(2)). In Table 3 wecompare three options: (A) zero-padding shortcuts are usedfor increasing dimensions, and all shortcuts are parameter-free (the same as Table 2 and Fig. 4 right); (B) projec-tion shortcuts are used for increasing dimensions, and othershortcuts are identity; and (C) all shortcuts are projections.Table 3 shows that all three options are considerably bet-ter than the plain counterpart. B is slightly better than A. Weargue that this is because the zero-padded dimen
+
+说明：该回答未调用外部大模型，只对检索结果做抽取和整理。
+
+来源：
+- 第 10 页，deep-residual-learning_p10_c0044
+- 第 4 页，deep-residual-learning_p4_c0017
+- 第 6 页，deep-residual-learning_p6_c0025
+
+confidence：medium

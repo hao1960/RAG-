@@ -1,0 +1,50 @@
+【文本 1 | 第 4 页 | deep-residual-learning_p4_c0017】
+3.4. Implementation
+Our implementation for ImageNet follows the practicein [21, 41]. The image is resized with its shorter side ran-domly sampled in [256, 480] for scale augmentation [41].A 224×224 crop is randomly sampled from an image or itshorizontal ﬂip, with the per-pixel mean subtracted [21]. Thestandard color augmentation in [21] is used. We adopt batchnormalization (BN) [16] right after each convolution andbefore activation, following [16]. We initialize the weightsas in [13] and train all plain/residual nets from scratch. Weuse SGD with a mini-batch size of 256. The learning ratestarts from 0.1 and is divided by 10 when the error plateaus,and the models are trained for up to 60 × 104 iterations. Weuse a weight decay of 0.0001 and a momentum of 0.9. Wedo not use dropout [14], following the practice in [16].In testing, for comparison studies we adopt the standard10-crop testing [21]. For best results, we adopt the fully-convolutional form as in [41, 13], and average the scoresat multiple scales (images are resized such that the shorterside is in {224, 256, 384, 480, 640}).
+4. Experiments
+4.1. ImageNet Classiﬁcation
+We evaluate our method on the ImageNet 2012 classiﬁ-cation dataset [36] that consists of 1000 classes. The modelsare trained on the 1.28 million training images, and evalu-ated on the 50k validation images. We also obtain a ﬁnalresult on the 100k test images, reported by the test server.We evaluate both top-1 and top-5 error rates.
+
+【文本 2 | 第 11 页 | deep-residual-learning_p11_c0048】
+We select two adjacent scales from the pyramid following[33]. RoI pooling and subsequent layers are performed onthe feature maps of these two scales [33], which are mergedby maxout as in [33]. Multi-scale testing improves the mAPby over 2 points (Table 9).
+Using validation data. Next we use the 80k+40k trainval setfor training and the 20k test-dev set for evaluation. The test-dev set has no publicly available ground truth and the resultis reported by the evaluation server. Under this setting, theresults are an mAP@.5 of 55.7% and an mAP@[.5, .95] of34.9% (Table 9). This is our single-model result.
+Ensemble. In Faster R-CNN, the system is designed to learnregion proposals and also object classiﬁers, so an ensemblecan be used to boost both tasks. We use an ensemble forproposing regions, and the union set of proposals are pro-cessed by an ensemble of per-region classiﬁers. Table 9shows our result based on an ensemble of 3 networks. ThemAP is 59.0% and 37.4% on the test-dev set. This resultwon the 1st place in the detection task in COCO 2015.
+PASCAL VOCWe revisit the PASCAL VOC dataset based on the abovemodel. With the single model on the COCO dataset (55.7%mAP@.5 in Table 9), we ﬁne-tune this model on the PAS-CAL VOC sets. The improvements of box reﬁnement, con-text, and multi-scale testing are also adopted. By doing so
+val2test
+GoogLeNet [44] (ILSVRC’14)-43.9
+our single model (ILSVRC’15)60.558.8our ensemble (ILSVRC’15)63.662.1
+
+【文本 3 | 第 10 页 | deep-residual-learning_p10_c0044】
+8 images (i.e., 1 per GPU) and the Fast R-CNN step has amini-batch size of 16 images. The RPN step and Fast R-CNN step are both trained for 240k iterations with a learn-ing rate of 0.001 and then for 80k iterations with 0.0001.Table 8 shows the results on the MS COCO validationset. ResNet-101 has a 6% increase of mAP@[.5, .95] overVGG-16, which is a 28% relative improvement, solely con-tributed by the features learned by the better network. Re-markably, the mAP@[.5, .95]’s absolute increase (6.0%) isnearly as big as mAP@.5’s (6.9%). This suggests that adeeper network can improve both recognition and localiza-tion.
+B. Object Detection Improvements
+For completeness, we report the improvements made forthe competitions. These improvements are based on deepfeatures and thus should beneﬁt from residual learning.
+MS COCOBox reﬁnement. Our box reﬁnement partially follows the it-erative localization in [6]. In Faster R-CNN, the ﬁnal outputis a regressed box that is different from its proposal box. Sofor inference, we pool a new feature from the regressed boxand obtain a new classiﬁcation score and a new regressedbox. We combine these 300 new predictions with the orig-inal 300 predictions. Non-maximum suppression (NMS) isapplied on the union set of predicted boxes using an IoUthreshold of 0.3 [8], followed by box voting [6]. Box re-ﬁnement improves mAP by about 2 points (Table 9).
+
+【文本 4 | 第 9 页 | deep-residual-learning_p9_c0038】
+[19] Y. Jia, E. Shelhamer, J. Donahue, S. Karayev, J. Long, R. Girshick,S. Guadarrama, and T. Darrell. Caffe: Convolutional architecture forfast feature embedding. arXiv:1408.5093, 2014.
+[20] A. Krizhevsky. Learning multiple layers of features from tiny im-ages. Tech Report, 2009.
+[21] A. Krizhevsky, I. Sutskever, and G. Hinton. Imagenet classiﬁcationwith deep convolutional neural networks. In NIPS, 2012.
+[22] Y. LeCun, B. Boser, J. S. Denker, D. Henderson, R. E. Howard,W. Hubbard, and L. D. Jackel. Backpropagation applied to hand-written zip code recognition. Neural computation, 1989.
+[23] Y. LeCun, L. Bottou, G. B. Orr, and K.-R. M¨uller. Efﬁcient backprop.In Neural Networks: Tricks of the Trade, pages 9–50. Springer, 1998.
+[24] C.-Y. Lee, S. Xie, P. Gallagher, Z. Zhang, and Z. Tu.Deeply-supervised nets. arXiv:1409.5185, 2014.
+[25] M. Lin, Q. Chen, and S. Yan. Network in network. arXiv:1312.4400,2013.
+[26] T.-Y. Lin, M. Maire, S. Belongie, J. Hays, P. Perona, D. Ramanan,P. Doll´ar, and C. L. Zitnick. Microsoft COCO: Common objects incontext. In ECCV. 2014.
+[27] J. Long, E. Shelhamer, and T. Darrell. Fully convolutional networksfor semantic segmentation. In CVPR, 2015.
+[28] G. Mont´ufar, R. Pascanu, K. Cho, and Y. Bengio. On the number oflinear regions of deep neural networks. In NIPS, 2014.
+[29] V. Nair and G. E. Hinton. Rectiﬁed linear units improve restrictedboltzmann machines. In ICML, 2010.
+
+【文本 5 | 第 6 页 | deep-residual-learning_p6_c0025】
+Identity vs. Projection Shortcuts. We have shown that
+3x3, 64
+1x1, 64
+relu
+1x1, 256
+relu
+relu
+3x3, 64
+3x3, 64
+relu
+relu
+64-d256-d
+Figure 5. A deeper residual function F for ImageNet. Left: abuilding block (on 56×56 feature maps) as in Fig. 3 for ResNet-34. Right: a “bottleneck” building block for ResNet-50/101/152.
+parameter-free, identity shortcuts help with training. Nextwe investigate projection shortcuts (Eqn.(2)). In Table 3 wecompare three options: (A) zero-padding shortcuts are usedfor increasing dimensions, and all shortcuts are parameter-free (the same as Table 2 and Fig. 4 right); (B) projec-tion shortcuts are used for increasing dimensions, and othershortcuts are identity; and (C) all shortcuts are projections.Table 3 shows that all three options are considerably bet-ter than the plain counterpart. B is slightly better than A. Weargue that this is because the zero-padded dimensions in Aindeed have no residual learning. C is marginally better thanB, and we attribute this to the extra parameters introducedby many (thirteen) projection shortcuts. But the small dif-ferences among A/B/C indicate that projection shortcuts arenot essential for addressing the degradation problem. So wedo not use option C in the rest of this paper, to reduce mem-ory/time complexity and model sizes. Identity shortcuts areparticularly important for not increasing the complexity ofthe bottleneck architectures that are introduced below.

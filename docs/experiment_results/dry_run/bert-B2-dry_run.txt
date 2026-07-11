@@ -1,0 +1,58 @@
+【文本 1 | 第 1 页 | bert_p1_c0003】
+There are two existing strategies for apply-ing pre-trained language representations to down-stream tasks: feature-based and ﬁne-tuning. Thefeature-based approach, such as ELMo (Peterset al., 2018a), uses task-speciﬁc architectures thatinclude the pre-trained representations as addi-tional features. The ﬁne-tuning approach, such asthe Generative Pre-trained Transformer (OpenAIGPT) (Radford et al., 2018), introduces minimaltask-speciﬁc parameters, and is trained on thedownstream tasks by simply ﬁne-tuning all pre-trained parameters. The two approaches share thesame objective function during pre-training, wherethey use unidirectional language models to learngeneral language representations.We argue that current techniques restrict thepower of the pre-trained representations, espe-cially for the ﬁne-tuning approaches.The ma-jor limitation is that standard language models areunidirectional, and this limits the choice of archi-tectures that can be used during pre-training. Forexample, in OpenAI GPT, the authors use a left-to-right architecture, where every token can only at-tend to previous tokens in the self-attention layersof the Transformer (Vaswani et al., 2017). Such re-strictions are sub-optimal for sentence-level tasks,and could be very harmful when applying ﬁne-tuning based approaches to token-level tasks suchas question answering, where it is crucial to incor-porate context from both directions.In this paper, we improve the ﬁne-tuning basedapproaches by proposing BERT: BidirectionalEncoderRepresentationsfromTransformers.BERT alleviates the previously mentioned unidi-rectionality constraint by using a “masked lan-guage model” (MLM) pre-training objective, in-spired by the Cloze task (Taylor, 1953).Themasked language model randomly masks some ofthe tokens from the input, and the objective is topredict the original vocabulary id of the masked
+
+【文本 2 | 第 4, 5 页 | bert_p4_c0014】
+Task #2:Next Sentence Prediction (NSP)Many important downstream tasks such as Ques-tion Answering (QA) and Natural Language Infer-ence (NLI) are based on understanding the rela-tionship between two sentences, which is not di-rectly captured by language modeling. In orderto train a model that understands sentence rela-tionships, we pre-train for a binarized next sen-tence prediction task that can be trivially gener-ated from any monolingual corpus. Speciﬁcally,when choosing the sentences A and B for each pre-training example, 50% of the time B is the actualnext sentence that follows A (labeled as IsNext),and 50% of the time it is a random sentence fromthe corpus (labeled as NotNext).As we showin Figure 1, C is used for next sentence predic-tion (NSP).5 Despite its simplicity, we demon-strate in Section 5.1 that pre-training towards thistask is very beneﬁcial to both QA and NLI. 6
+5The ﬁnal model achieves 97%-98% accuracy on NSP.6The vector C is not a meaningful sentence representationwithout ﬁne-tuning, since it was trained with NSP.
+[CLS]helikesplay##ing[SEP]mydogiscute[SEP]Input
+E[CLS]EheElikesEplayE##ingE[SEP]EmyEdogEisEcuteE[SEP]
+TokenEmbeddings
+EAEBEBEBEBEBEAEAEAEAEA
+SegmentEmbeddings
+E0E6E7E8E9E10E1E2E3E4E5
+PositionEmbeddings
+Figure 2: BERT input representation. The input embeddings are the sum of the token embeddings, the segmenta-tion embeddings and the position embeddings.
+
+【文本 3 | 第 14 页 | bert_p14_c0047】
+• GPT is trained on the BooksCorpus (800Mwords); BERT is trained on the BooksCor-pus (800M words) and Wikipedia (2,500Mwords).
+• GPT uses a sentence separator ([SEP]) andclassiﬁer token ([CLS]) which are only in-troduced at ﬁne-tuning time; BERT learns[SEP], [CLS] and sentence A/B embed-dings during pre-training.
+• GPT was trained for 1M steps with a batchsize of 32,000 words; BERT was trained for1M steps with a batch size of 128,000 words.
+• GPT used the same learning rate of 5e-5 forall ﬁne-tuning experiments; BERT chooses atask-speciﬁc ﬁne-tuning learning rate whichperforms the best on the development set.
+To isolate the effect of these differences, we per-form ablation experiments in Section 5.1 whichdemonstrate that the majority of the improvementsare in fact coming from the two pre-training tasksand the bidirectionality they enable.
+A.5Illustrations of Fine-tuning on DifferentTasks
+The illustration of ﬁne-tuning BERT on differenttasks can be seen in Figure 4. Our task-speciﬁcmodels are formed by incorporating BERT withone additional output layer, so a minimal num-ber of parameters need to be learned from scratch.Among the tasks, (a) and (b) are sequence-leveltasks while (c) and (d) are token-level tasks. Inthe ﬁgure, E represents the input embedding, Tirepresents the contextual representation of token i,[CLS] is the special symbol for classiﬁcation out-put, and [SEP] is the special symbol to separatenon-consecutive token sequences.
+BDetailed Experimental Setup
+B.1Detailed Descriptions for the GLUEBenchmark Experiments.
+
+【文本 4 | 第 16 页 | bert_p16_c0052】
+2004006008001,000
+76
+78
+80
+82
+84
+Pre-training Steps (Thousands)
+MNLI Dev Accuracy
+BERTBASE (Masked LM)BERTBASE (Left-to-Right)
+Figure 5: Ablation over number of training steps. Thisshows the MNLI accuracy after ﬁne-tuning, startingfrom model parameters that have been pre-trained fork steps. The x-axis is the value of k.
+Note that the purpose of the masking strategiesis to reduce the mismatch between pre-trainingand ﬁne-tuning, as the [MASK] symbol never ap-pears during the ﬁne-tuning stage. We report theDev results for both MNLI and NER. For NER,we report both ﬁne-tuning and feature-based ap-proaches, as we expect the mismatch will be am-pliﬁed for the feature-based approach as the modelwill not have the chance to adjust the representa-tions.
+Masking RatesDev Set Results
+MASK SAMERNDMNLINERFine-tune Fine-tune Feature-based
+80%10%10%84.295.494.9100%0%0%84.394.994.080%0%20%84.195.294.680%20%0%84.495.294.70%20%80%83.794.894.60%0% 100%83.694.994.6
+Table 8: Ablation over different masking strategies.
+
+【文本 5 | 第 1 页 | bert_p1_c0002】
+1Introduction
+Language model pre-training has been shown tobe effective for improving many natural languageprocessing tasks (Dai and Le, 2015; Peters et al.,2018a; Radford et al., 2018; Howard and Ruder,2018). These include sentence-level tasks such asnatural language inference (Bowman et al., 2015;Williams et al., 2018) and paraphrasing (Dolanand Brockett, 2005), which aim to predict the re-lationships between sentences by analyzing themholistically, as well as token-level tasks such asnamed entity recognition and question answering,where models are required to produce ﬁne-grainedoutput at the token level (Tjong Kim Sang andDe Meulder, 2003; Rajpurkar et al., 2016).
+
+【图片 1 | 第 3 页 | fig_003_13】
+图注：Figure 1: Overall pre-training and ﬁne-tuning procedures for BERT. Apart from output layers, the same architec-tures are used in both pre-training and ﬁne-tuning. The same pre-trained model parameters are used to initializemodels for different down-stream tasks. During ﬁne-tuning, all parameters are ﬁne-tuned. [CLS] is a specialsymbol added in front of every input example, and [SEP] is a special separator token (e.g. separating ques-tions/answers).
+图片路径：E:\多模态应用\projects\RAG问答系统\data\processed\bert\figures\fig_003_13.png
+
+【图片 2 | 第 15 页 | fig_015_14】
+图注：Figure 4: Illustrations of Fine-tuning BERT on Different Tasks.
+图片路径：E:\多模态应用\projects\RAG问答系统\data\processed\bert\figures\fig_015_14.png
+
+【图片 3 | 第 3 页 | fig_003_03】
+图注：Figure 1: Overall pre-training and ﬁne-tuning procedures for BERT. Apart from output layers, the same architec-tures are used in both pre-training and ﬁne-tuning. The same pre-trained model parameters are used to initializemodels for different down-stream tasks. During ﬁne-tuning, all parameters are ﬁne-tuned. [CLS] is a specialsymbol added in front of every input example, and [SEP] is a special separator token (e.g. separating ques-tions/answers).
+图片路径：E:\多模态应用\projects\RAG问答系统\data\processed\bert\figures\fig_003_03.png
